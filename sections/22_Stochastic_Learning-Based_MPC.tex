@@ -1,0 +1,124 @@
+\section{STOCHASTIC LEARNING-BASED MPC}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Uncorrupted state measurements (no estimator needed)
+        \item Standard form of regression: $f(x,u,\theta)=\theta^\top \Phi(x,u)$
+        \item True system
+        \begin{align*}
+            x(k+1) = \tilde{f}(x(k),u(k),\theta) + \tilde{w}(k),\ \theta\sim\mathcal{Q}^{\theta},w(k)\sim\mathcal{Q}^w\text{ i.i.d.}
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+
+
+
+
+    \blue{Joint In Time Chance Constraints}
+    \begin{whitebox}{}
+        \scriptsize 
+        Robustness in probability requires all (usually infinite) future time steps \underline{\textbf{jointly}} (disturbances are in bounded set with probability $p$)
+        \begin{align*}
+            \mathrm{Pr}\{x(k+1) - f(x(k),u(k),\hat{\theta}) \in \W \quad {\color{color2}\forall k \geq 0} \} \geq p
+        \end{align*}
+        Note: for systems with unbounded additive disturbances $w\in\mathcal{Q}^w$ i.i.d., if we consider a long horizon, joint in time chance constraints are often not well defined and their probability $p\to 0$\\
+        Chance constraints looked at so far need to hold for all times \underline{\textbf{individually}}
+        \begin{align*}
+            \mathrm{Pr}\{x(k)\in\X\} \geq p \quad {\color{color2}\forall k \geq 0}
+        \end{align*}
+    \end{whitebox}
+
+\begin{whitebox}{\textbf{APPLICATION TO BLR}}
+    \footnotesize
+    \begin{align*}
+        x(k+1) = \phi(x(k), u(k))\theta + w(k) \quad  w(k) \sim \mathcal{N}(0,\Sigma^w)\text{ i.i.d.}
+    \end{align*}
+    given normal prior on $\theta$ and measurement data, posterior parameter distrubution is Gaussian and robust analysis of chance constraint is possible:
+    \begin{align*}
+        p(\theta | \mathcal{D}) = \mathcal{N}(\mu_\theta, \Sigma_\theta) 
+    \end{align*}
+    and with (ellipsoidal) set $\Omega= \{\theta \mid (\theta-\mu_\theta)^\top \Sigma_\theta^{-1}(\theta-\mu_\theta) \leq \xi_n^2(p)\}$ we have 
+    \begin{align*}
+        \mathrm{Pr}\{\theta\in\Omega \mid \mathcal{D}\} = p
+    \end{align*}
+    where $\xi_n^2(p)$ is the chi-squared distribution
+\end{whitebox}
+
+\begin{whitebox}{\textbf{GAUSSIAN PROCESS REGRESSION}}
+    \footnotesize 
+    \begin{itemize}
+        \item Non-parametric approach (doesn't regress over parameters but describes a distribution of functions, which are evaluated at measured data points)
+        \item Distribution can be used to predict the function value at a given point for which there is no measurement
+    \end{itemize}
+    \begin{equation}
+        \begin{bmatrix}
+            f(x_1)\\
+            \vdots\\
+            f(x_2)
+        \end{bmatrix}
+        \sim\mathcal{N}\left(
+        \begin{bmatrix}
+            \mu(x_1)\\
+            \vdots\\
+            \mu(x_N)
+        \end{bmatrix},
+        \begin{bmatrix}
+            k(x_1,x_1)  &   k(x_1,x_2)  &   \cdots & k(x_1,x_N) \\
+            k(x_2,x_1)  &   k(x_2,x_2)  &   \cdots & k(x_2,x_N) \\
+            \vdots      &   \vdots      &   \ddots & \vdots     \\
+            k(x_N,x_1)  &   k(x_N,x_2)  &   \cdots & k(x_N,x_N) \\       
+        \end{bmatrix}
+        \right)
+    \end{equation}
+    What we require is that the function $f$, which we do not know exactly but for which we have an estimate thanks to GP regression, lies in a set $\Omega$ for some probability $p$:
+    \begin{equation}
+        \mathrm{Pr}(f(x)\in \Omega(x)\;\forall x\in\X)\geq p.
+    \end{equation}
+    This requirement is however almost impossible to fulfill if we consider $x$ to be a large domain. If two values of $x$ are far apart, they will be uncorrelated, so that very little can be said about the value $f(x_2)$ if $f(x_1)$ is known. This lead to strong uncertainties that cannot meet the requirement of $f$ being in the set $\Omega$ (with some probability $p$). We need to consider a compact domain $\X$ to alleviate this issue.
+\end{whitebox}
+    
+\begin{whitebox}{\textbf{ROBUST IN PROBABILITY MPC}}
+    \footnotesize 
+    Assume \underline{\textbf{true system}} given by 
+    \begin{align*}
+        x(k+1) = \phi(x(k), u(k))\theta + \tilde{w}(k),\ \tilde{w}(k)\in\mathcal{W}\text{ (and not } \sim \mathcal{N}(0,\Sigma^w)\text{)}
+    \end{align*}
+    then we can use the set $\Omega$ to show robust properties of the problems (see last two sections). As $\Omega$ is created using the chi-squared distribution and a probability $p$ ($\mathrm{Pr}(\theta\in\Omega)\geq p$), we speak about a \textit{robust in probability} approach.
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROBLEMS}}
+    \footnotesize
+    \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+        \item $\tilde{w}(k)\in\W \quad \forall k \geq 0$ inconsistent with Gaussian assumption for estimation (Bayesian linear regression requires $w(k)\sim \mathcal{N}(0,\Sigma^w)$)
+        \item Feasibility after uncertainty update can usually not be ensured (not as with set-membership-based approaches). A possible exception is when disturbances can be separated in a robust part an a stochastic part, which allows to use indirect feedback SMPC. Although the assumption are not fully consistent, the method described here works pretty well in practice.
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{COMPUTATIONAL APPROXIMATIONS FOR GP}}
+    \footnotesize 
+    GP regression non-parametric $\leadsto$ evaluation expensive as collect more data
+    Typical ways to address:
+    \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+        \item Use sparse spectrum GP approximation 
+        \begin{itemize}[leftmargin=1.5em]
+            \item Construct finite number of basis functions to approximate GP
+        \end{itemize}
+        $\leadsto$ can be treated as parametric regression
+        \item Make use of reduced number of \underline{\textbf{inducing inputs}}
+        \begin{itemize}[leftmargin=1.5em]
+            \item Construct inducint input locations to approximate GP
+            \item Computation times scale mainly with \# of inducing inputs
+        \end{itemize}
+        $\leadsto$ remains fully non-parametric
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{KALMAN FILTERING}}
+    \footnotesize
+    Dynamics can change $\leadsto$ introduce \underline{\textbf{parameter dynamics}}
+    \begin{align*}
+        {\color{color2}\theta(k+1)} \ {\color{color2}= \theta(k) + w_\theta(k)} \quad \leadsto \quad x(k+1) = \phi(x(k), u(k))\theta(k) + w(k)
+    \end{align*}
+    \underline{\textbf{Corresponds exactly to Kalman filter setup}}
+\end{whitebox}

@@ -1,0 +1,95 @@
+\section{SET-MEMBERSHIP-BASED ROBUST ADAPTIVE MPC}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Linear system
+        \begin{align*}
+             x(k+1)     &=  A_\theta x(k)+ B_\theta u(k)+ w(k)\\
+             [A_\theta, B_\theta]   &=  [A, B]+\sum_{i=0}^{n_\theta}[A_{\theta_i}, B_{\theta_i}]\theta_i
+        \end{align*}
+        \item Bounded, additive disturbances
+        \item Uncertain parameters
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ROBUST MPC FOR PARAMETRIC UNCERTAINTIES}}
+    \begin{enumerate}
+        \item Optimise expectation cost over suitable nominal point estimate $\hat{\theta}$.
+        \item Optimise over affine part $v_i$ of $\pi_i(x)=Kx+v_i$ with $K$ chosen offline s.t. $A_\theta+ B_\theta K$ for all $\theta\in\Omega_0$.
+        \item (Overapproximate) DRS (online): find sets $\F_i$, s.t.
+        \begin{equation}
+            \begin{aligned}
+                x_0 &\in\F_0\\
+                A_\theta x+ B_\theta \pi_i(x)+w&\in \F_{i+1}, \; \forall x\in\F_i, w\in\W, \theta\in\theta_0
+            \end{aligned}
+        \end{equation}
+        satisfying all constaints robustly: $x\in \X$, $\pi_i(x)\in \U, \;\forall x\in\F_i$ and $0\leq i\leq N$
+        \item (Robustly) enforce suitable terminal robust invariance constraint $x\in \X_f\;\forall x\in \F_N$.
+    \end{enumerate}
+    The resulting formulation is homothetic tube MPC. It ensures robustness w.r.t. $\theta\in \Omega_0$
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SET-MEMBERSHIP-BASED ROBUST ADAPTIVE MPC}}
+    \begin{itemize}
+        \item Use learned model for
+        \begin{itemize}
+            \item Better point estimate for the cost function
+            \item Increase the feasible set by further shrinking the size of $\Omega$ over time
+        \end{itemize}
+        \item Update point estimate $\hat{\theta}_k$ and set membership uncertainty description $\Omega_k$ after each measurement of $x(k)$
+        \item Sets $\F_i$ are also updated
+        \item MPC scheme ensures robustness w.r.t. $\theta\in \Omega_k$
+        \item For a least-square estimate $\theta_{k+1}$, the bound on the total model error is
+        \begin{equation*}
+             \sum_{k=0}^\infty ||y_k-\Phi_k\hat{\theta}_{k}||^2\leq \sum_{k=0}^\infty ||w_k||^2 +\frac{1}{\mu}||\hat{\theta}_0-\theta^\ast||^2, \quad \text{if } ||\Phi_k|| ^2\mu<1
+         \end{equation*}
+         \begin{itemize}
+             \item In the special case of no disturbance, the model will be exact at some point $k<\infty$
+         \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ROBUST ADAPTIVE MPC}}
+    \footnotesize 
+    \begin{alignat*}{2}
+        \min_{v,z,\alpha,\Lambda} \ &\textstyle\sum_{i=0}^{N-1} \|\hat{x}_i\|_Q^2 \|\hat{u}_i\|_R^2 + \|\hat{x}_N\|_P^2 \\
+        \mathrm{s.t.} \ &\hat{x}_i = A_{\hat{\theta}_k}\hat{x}_i + B_{\hat{\theta}_k}\underbrace{(K\hat{x}_i + v_i)}_{\hat{u}_i} \\
+        &\hat{x}_0 = x(k), \\
+        &\text{Linear constraints ensuring robustness wrt $\theta\in\Omega_k$ ($\F_i$)}
+    \end{alignat*}
+    \begin{tabular}{c l c l}
+        $\{v_i\}$ & affine predicted input & $\{\alpha_i\}$ & size of $\F_i$ \\
+        $\{z_i\}$ & position of $\F_i$ & $\{\Lambda_i\}$ & to verify nec. prop. of $\F_i$
+    \end{tabular}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{AUTOMATIC CONTROLLER ADAPTATION ALGORITHM}}
+    \footnotesize
+    \begin{enumerate}[leftmargin=3em, start=0]
+        \item Initialize polytopic $\Omega_0$, set $k=1$
+        \item Measure $x(k)$
+        \item Set-Membership update 
+        \begin{enumerate}[leftmargin=3em]
+            \item Update point estimate $\hat{\theta}_k$
+            \item Update SM parameter uncertainty description $\Omega_k \supseteq \Omega_{k-1}\cap\Delta_k$
+        \end{enumerate}
+        \item Robust MPC 
+        \begin{enumerate}[leftmargin=3em]
+            \item Formulate MPC $\mathcal{D}(\mathbb{W}_k = (\Omega_k, \W, \hat{\theta}_k)) = \pi_{\mathbb{W}_k}$
+            \item Solve MPC optimization to get $v_0^\star$
+            \item Apply $u(k) = \pi_{\mathbb{W}_k}(x(k)) = Kx(k) + v_0^\star$
+        \end{enumerate}
+        \item set $k=k+1$, GOTO 1.
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SUMMARY}}
+    \footnotesize
+    \begin{itemize}
+        \item Set-membership estimation as \emph{robust} regression technique
+        \item Allows \underline{\textbf{automatic}} uncertainty update in MPC \underline{\textbf{with guarantees}}
+        \item Equally applicable to nonlinear systems if parameters enter linearly
+        \item Practical implementation feasible, but largely remains to be investigated
+    \end{itemize}
+\end{whitebox}

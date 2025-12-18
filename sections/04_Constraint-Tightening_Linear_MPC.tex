@@ -1,0 +1,41 @@
+\section{CONSTRAINT-TIGHTENING LINEAR MPC}
+
+\begin{whitebox}{\textbf{CONSTRAINT-TIGHTENING LINEAR MPC}}
+    \begin{highlightbox}{}
+        \begin{align*}
+            \min_V \quad & \textstyle\sum_{i=0}^{N-1} l(z_i, v_i) + l_f(z_N) \\
+            \mathrm{s.t.}\quad &z_{i+1} = Az_i + Bv_i,\\
+            &z_i \in \bar{\X}_i = {\color{color2}\X \ominus \F_i},\\
+            &v_i \in \bar{\U}_i = {\color{color2}\U \ominus K\F_i},\\
+            &z_N \in \X_f \ominus \F_N,\\
+            &{\color{color2}z_0 = x}
+        \end{align*}
+    \end{highlightbox}
+    \begin{itemize}
+        \item Uses DRS $\F_i$ (computed offline)
+        \item Exact initial state constraint
+        \item \textbf{Terminal Set:} $\X_f =$ (maximal) RPI set
+        \item \textbf{Control Law:} $\mu_{\mathrm{tight}}(x) = v_0^\star(x)$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ROBUST STABILITY}}
+    \footnotesize
+    \begin{enumerate}
+        \item Assume terminal ingredients $l_f, \X_f, \pi_f$ designed well
+        \begin{itemize}
+            \item $l_f$ fulfills conditions, constraint satisfaction, terminal set, cost $l, l_ff$ uniformly continuous, feasible at $k=0$ with initial condition $x(0)$
+        \end{itemize}
+        \item Constraint-tightening MPC is \textbf{recursively feasible}, and the closed-loop system $Ax(k) + B\mu_{\mathrm{tight}}(x(k)) +  w(k)$ is ISS on the feasible set $\X_N$ w.r.t. $w(k)$, and constraints on $x$ and $u$ are satsified
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize
+    \begin{itemize}
+        \item Use tube-MPC for stronger stability properties
+        \item Robust constraint satisfaction 
+        \item Clearly defined ROA
+        \item Only qualitative stability properties (ISS, $V_N^\star$ as ISS-Lyapunov function)
+    \end{itemize}
+\end{whitebox}

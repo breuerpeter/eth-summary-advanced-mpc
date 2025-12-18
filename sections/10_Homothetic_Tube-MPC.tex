@@ -1,0 +1,93 @@
+\section{HOMOTHETIC TUBE-MPC}
+
+\begin{whitebox}{\textbf{HOMOTHETIC TUBES}}
+    \footnotesize
+    \begin{itemize}
+        \item State and input dependent disturbance description (RPI set size varies)
+        \item Problem: tube-MPC uses constant tube $(x,z)\in\Omega$ but disturbance bound $\tilde{w}(x,u)$ changes along prediction horizon
+        \item Idea: use flexible ``homothetic'' tube formulation
+        \item Inquality derivation
+        \begin{itemize}
+            \item Consider a state and input dependent disturbance bound $||w||_{\bar{M}}\leq\tilde{w}(x,u)$
+    
+             \begin{align*}
+             V_\delta(x(k+1),z_{k+1})
+                &\leq \rho V_\delta(x,z)+ ||w||_{\bar{M}}
+                \\
+                &\leq  \rho V_\delta(x,z)+ \tilde{w}(x,u)
+                \\
+                &\leq  \rho V_\delta(x,z)+ [\tilde{w}(z,v)+L_wV_\delta(x,z)]
+                \\       &=\underbrace{(\rho+L_w)}_{=\tilde{\rho}}V_\delta(x,z)+\tilde{w}(z,v)
+             \end{align*}
+             
+        This lead to a recursive upper bound for $V_\delta(x(k),z_k)\leq\delta_k$ as
+        
+            \begin{align*}
+                 V_\delta(x(k+1),z_{k+1})
+                 &\leq \underbrace{(\rho+L_w)}_{=\tilde{\rho}}V_\delta(x,z)+\tilde{w}(z,v)
+                 \\
+                 &\leq \tilde{\rho}\delta_k+\tilde{w}(z_k,v_k):= \delta_{k+1}
+             \end{align*}
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{HOMOTHETIC TUBE-MPC}}
+    \begin{highlightbox}{}
+        \begin{align*}
+            \min_{V,z_0} \quad &\textstyle\sum_{i=0}^{N-1} l(z_i, v_i) + l_f(z_n) \\
+            \mathrm{s.t.} \quad &z_{i+1} = f(z_i,v_i),\\
+            &{\color{color2} \delta_{i+1} = \tilde{\rho}\delta_i + \tilde{w}(z_i, v_i)},\\
+            &g_j(z_i, v_i) + c_j {\color{color2} \delta_i} \leq 0,\ j\in[1,p], \\
+            &(z_N, {\color{color2}\delta_N})\in \X_f \times [0,\bar{\delta}],\\
+            &{\color{color2}\delta_0} = V_\delta(x,z_0)
+        \end{align*}
+    \end{highlightbox}
+    \begin{itemize}
+        \item Tube size dynamics included in MPC formulation
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize 
+    \textbf{Assumptions}
+    \begin{itemize}
+        \item Have i-ISS Lyap. function $V_\delta$
+        \item Have Lipschitz continuous disturbance bound $\tilde{w}$
+        \item Terminal set satisfies $\forall z\in\X_f, \delta\in [0,\bar{\delta}]$
+        \begin{itemize}
+            \item Positive invariance: $f(z,\pi_f(z))\in \X_f$, $\tilde{\rho}\delta + \tilde{w}(z,\pi_f(z))\leq\bar{\delta}$
+            (tube scaling $\bar{\delta}$ in terminal set)
+            \item Constraint satisfaction 
+            \item $l_f$ local lyapunov function
+        \end{itemize}
+        \item Feasible at $k=0$ for $x(0)$
+    \end{itemize}
+    \textbf{Properties}
+    \begin{itemize}
+        \item Recursively feasible, constraints satisfied $\forall k\geq 0$
+        for closed-loop system $x(k+1) = f(x(k), \mu_{\mathrm{tube}}(x(k)) + w(k))$
+        \item Closed-loop system converges to RPI set $\{x \mid V_\delta(x,0)\leq \delta\}$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{DISCUSSION}}
+    \footnotesize 
+    \begin{itemize}
+        \itemPro Directly use $w(x,u)$ bound in MPC design (no longer have to manually set a $\bar{w}$)
+        \itemPro More flexible, less conservative, larger feasible state set
+        \itemPro Same theoretical properties as \emph{standard} tube-MPC
+        \itemPro Implicitly avoid areas with large disturbances 
+        \itemCon Slight online complexity increase: requires evaluation of $V_\delta(x,z), \tilde{w}(z,v)$ to predict tube size $\delta_i$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ALTERNATIVE FORMULATIONS TO TUBE APPROACH}}
+    \footnotesize 
+    Constraint-tightening MPC with varying size constraints
+    \begin{itemize}
+        \itemPro Don't have to evaluate $V_\delta$ online
+        \itemCon Restricts initial state constraint ($z_0=x$ i.e. $\delta_0=0$)
+    \end{itemize}
+\end{whitebox}
+    

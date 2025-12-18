@@ -1,0 +1,75 @@
+\section{TUBE-MPC AVOIDING LARGE DISTURBANCES}
+
+\begin{whitebox}{\textbf{STATE AND INPUT DEPENDENT DISTURBANCES}}
+    \footnotesize
+    \begin{itemize}
+        \item Problem: simple disturbance bound $w(k)\in\W$ conservative
+        \item Idea: if possible, describe the disturbance bound as state and input dependent $\W\to\W(x(k),u(k))$; Impose constraint on nominal trajectory s.t. $\|w(x)\|_{\bar{M}} \leq \bar{w}$ (set manually) \emph{i.e.} avoid areas with too large model uncertainty
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ALGORITHM}}
+    \footnotesize 
+    \textbf{-- Offline --}
+    \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+        \item Design stabilizing feedback $\kappa$ and incremental Lyapunov function $V_\delta$
+        \item Obtain state and input dependent, Lipschitz continuous disturbance bound $\tilde{w}(x,u)$ s.t. $||w(k)||_{\bar{M}}<\tilde{w}(x(k),u(k))$
+        \item Choose an upper bound $\bar{w}>0$ (smaller than the one covering all possible disturbances (used previously)) s.t.
+        \begin{align*}
+            \tilde{w}(z,v)+L_w\delta\leq\bar{w},\quad V_\delta(x,z)\leq\delta
+        \end{align*}
+        Special case: $w=G(x)\theta,\quad\theta\leq 1$; simple upper bound given by 
+        \begin{align*}
+            \tilde{w}(x,u)=||\bar{M}^{1/2}G(x)||
+        \end{align*} so that
+        \begin{align*}
+            L_w=\max_{x\in\X}\left|\left|\bar{M}^{1/2}\frac{\partial G}{\partial x}\bigg\rvert_x\bar{M}^{-1/2}\right|\right|
+        \end{align*}
+        \item Compute constants $\delta, c_j, L_w > 0$ used for the constraints
+        \item Design terminal cost $l_f$ and terminal set $\X_f$ for nominal system with tightened constraints
+    \end{enumerate}
+    \textbf{-- Online --}
+    \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+        \item Measure/estimate state $x$
+        \item Solve tube-MPC problem
+        \item Apply $u=\kappa(x,z_0^\star(x),v_0^\star(x))$
+    \end{enumerate}
+\end{whitebox}
+
+\begin{highlightbox}{}
+    \begin{align*}
+        \min_{V,z_0} \quad &\textstyle\sum_{i=0}^{N-1} l(z_i, v_i) + l_f(z_n) \\
+        \mathrm{s.t.} \quad &z_{i+1} = f(z_i,v_i),\\
+        &g_j(z_i, v_i) + c_j {\color{color2} \delta} \leq 0,\ j\in[1,p] \\
+        &{\color{color2} \tilde{w}(z_i,v_i) + L_w \delta \leq \bar{w}},\\
+        &z_N \in \X_f, \\
+        &V_\delta(x,z_0) \leq {\color{color2} \delta=\textstyle\frac{\bar{w}}{1-\rho}}
+    \end{align*}
+\end{highlightbox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize 
+    \textbf{Assumptions}
+    \begin{itemize}[leftmargin=1em]
+        \item feasible at $k=0$ with $x(0)$
+    \end{itemize}
+    \textbf{Properties}
+    \begin{itemize}[leftmargin=1em]
+        \item Recursively feasible, constraints satisfied $\forall k\geq 0$
+        for closed-loop system $x(k+1) = f(x(k), \mu_{\mathrm{tube}}(x(k)) + w(k))$
+        \item Closed-loop system converges to RPI set $\{x \mid V_\delta(x,0)\leq \delta\}$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{DISCUSSION}}
+        \footnotesize 
+        \begin{itemize}
+            \itemPro Incorporate $w(x,u)$ bound in the design 
+            \itemPro Avoid areas with large disturbances $\tilde{w}(x,u)\leq\bar{w}$
+            \itemPro Simple Design, tuning variable $\bar{w}$
+            \itemPro Same theoretical properties as \emph{standard} tube-MPC
+        \end{itemize}
+        \begin{itemize}[leftmargin=1.5em]
+            \itemCon Maximal disturbance bound $\bar{w}$ needs to be chosen offline $\implies$ can be unnecessarily cautious
+        \end{itemize}
+\end{whitebox}

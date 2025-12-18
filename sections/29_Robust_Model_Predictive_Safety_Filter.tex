@@ -1,0 +1,43 @@
+\section{ROBUST MODEL PREDICTIVE SAFETY FILTER}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Consider disturbances and model mismatch (typically, in a scenario where RL is used, little is known about the model). Adapt MPC SF by considering robust and stochastic methods discussed earlier (w/ cost $ \min \ \|u_{0|k} - u_L \|$)
+    \end{itemize}
+\end{whitebox}
+
+\begin{highlightbox}{\textbf{LINEAR TUBE-BASED SAFETY FILTER}}
+    \footnotesize
+    \begin{align*}
+        \min \ &\|u_{0|k} - u_L \| \\
+        \mathrm{s.t.} \ &z_{i+1|k} = Az_{i|k} + Bv_{i|k} \\
+        &z_{i|k} \in {\color{color2}\X \ominus \Omega}, \quad v_{i|k}\in {\color{color2}\U\ominus K\Omega} \\
+        &{\color{color2} u_{0|k} = v_{0|k} + K(x(k) - z_{0|k})} \\
+        &z_{N|k}\in\X_f, \quad x(k) = {\color{color2} z_{0|k} \oplus \Omega}
+    \end{align*}
+    \resizebox{\linewidth}{!}{
+        \includegraphics[
+        page = {25},
+        trim = {100mm, 5mm, 5mm, 40mm},
+        clip
+        ]{media/14a_safetyFilter2-1.pdf}
+    }
+\end{highlightbox}
+
+\begin{highlightbox}{\textbf{LINEAR CONSTRAINT TIGHTENING SAFETY FILTER}}
+    \footnotesize
+    \begin{align*}
+        \min \ &\|v_{0|k} - u_L \| \\
+        \mathrm{s.t.} \ &z_{i+1|k} = Az_{i|k} + Bv_{i|k} \\
+        &z_{i|k} \in {\color{color2}\X \ominus \F_i}, \quad v_{i|k}\in {\color{color2}\U\ominus K\F_i} \\
+        &z_{N|k}\in{\color{color2} \X_f\ominus\F_i}, \quad z_{0|k} = x(k)
+    \end{align*}
+    \resizebox{\linewidth}{!}{
+        \includegraphics[
+        page = {26},
+        trim = {90mm, 5mm, 5mm, 25mm},
+        clip
+        ]{media/14a_safetyFilter2-1.pdf}
+    }
+\end{highlightbox}

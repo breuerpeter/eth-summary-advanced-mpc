@@ -1,0 +1,146 @@
+\section{NOMINAL MPC ROBUSTNESS}
+
+\begin{whitebox}{\textbf{INPUT-TO-STATE STABILITY}}
+    \begin{itemize}
+        \item Analyse robustness of nominal MPC when used to control systems with uncertainty
+        \item Consider system $x(k+1) = f_\pi(x(k), w(k)),\ w \in \W$
+        \item Assume that $\Gamma \subseteq \R^n$ is a RPI set for the system, with the origin in its interior
+    \end{itemize}
+    
+    \resizebox{\linewidth}{!}{
+        \includegraphics[
+        page = {40},
+        trim = {2mm, 30mm, 15mm, 10mm},
+        clip
+        ]{media/02_nominalMPC.pdf}
+    }
+
+    \blue{Input-To-State Stability in $\Gamma$}
+    \begin{whitebox}{}
+        \footnotesize 
+        A system is ISS i.e. converges to set around zero (set size determined by size of the noise) in $\Gamma$ w.r.t. $w$ if $\exists\ \KL$ function $\beta$, $\K$ function $\gamma_2$ s.t.
+        \begin{align*}
+            \underbrace{\| \phi_\pi(k,x(0), W)\| \leq \beta(\|x(0)\|,k)}_{\text{asymptotic stability}} 
+            + \underbrace{\gamma_2(\| W_{[k-1]} \|)}_{\text{increase as func of seq}}
+        \end{align*}
+        $\forall x(0) \in \Gamma, W\in\W^{k-1}, k\geq 0$ with $\| W_{[k-1]} \| := \max_{0\leq j\leq k-1}\{\|w(j)\|\}$
+    \end{whitebox}
+
+    \blue{ISS-Lyapunov Function in $\Gamma$}
+    \begin{whitebox}{}
+        \footnotesize
+        $V:\R^n \to \R_{\geq 0}$ is an ISS-Lyapunov function 
+        in $\Gamma$ for system w.r.t. $w$ if $\exists$ suitable $\K_\infty$ 
+        functions $\alpha_{\{1,2,3\}}$, $\K$ function $\lambda_2$ s.t.
+        $\forall x\in\Gamma, w\in\W$
+        \begin{align*}
+            \alpha_1(\|x\|) \leq &V(x) \leq \alpha_2(\|x\|) \\
+            V(f_\pi(x,w)) - &V(x) 
+            \leq \underbrace{-\alpha_3(\|x\|)}_{\text{no increase }f(x)} 
+            + \underbrace{\lambda(\|w\|)}_{\text{allow increase }f(w)}
+        \end{align*}
+    \end{whitebox}
+
+    \blue{Theorem}
+    \begin{whitebox}{}
+        \footnotesize
+        If the system admits an ISS-Lyapunov function in $\Gamma$ w.r.t. $w$ then it is ISS in $\Gamma$ w.r.t. $w$
+    \end{whitebox}
+
+    \blue{Remarks}
+    \begin{whitebox}{}
+        \footnotesize
+        \begin{itemize}
+            \item ISS stability holds for any given disurbance set, however:
+            \begin{itemize}
+                \item ROA (RPI set $\Gamma$) depends on disturbance set 
+                \item Trajectories of system converge asymptotically to set which depends on disturbance set
+            \end{itemize}
+            \item Inherent robustness of nominal MPC corresponds to existence of small enough disturbance bound s.t. ISS (or similar) holds
+            \item There are direct connections between ISS and other robust stability notions e.g. asymptotic gain, robust stability margin
+        \end{itemize}
+    \end{whitebox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ISS OF NOMINAL MPC}}
+    \small
+    \begin{itemize}
+        \item Consider system $x(k+1) = f(x(k),u(k),w(k))$
+        \item Let $f(x, \pi_N^{\textrm{nom}},w)$ be uniformly continuous in $w$, $\forall x \in \X_N, w \in \W$
+        \item Suppose \textbf{ONE} of the following holds
+        \begin{enumerate}
+            \item Function $\bar{f}(x, \pi_N^{\textrm{nom}})$ is uniformly continuous in $x \forall x \in\X_N$
+            \item Optimal cost $V_N^\star(x)$ uniformly continuous in $\X_N$
+        \end{enumerate}
+        Then $\exists$ RPI set $\Omega_r\subseteq \X_N$ for sufficiently small bound on $w$, s.t. the system controlled by the nominal MPC controller $u(k)=\pi_N^{\textrm{nom}}(x)$ is ISS in $\Omega_r$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{CASES WHEN NOMINAL MPC LEADS TO ISS}}
+    \footnotesize
+    \begin{enumerate}[leftmargin=3em, label=\textbf{C\arabic* --}]
+        \item Nominal model linear, cost $V_N(x,U)$ linear or quad, constraints polytopes
+        then \textbf{optimal cost $V_N^\star(x)$ uniformly continuous in $\X_N$}
+        \item If plant only constrained on inputs, terminal region $\X_f = \R^n = \mathbb{X}_N$
+        and $V_N(x,U)$ uniformly continuous in $x \forall x \in\R^n$ and $U\in\U^{N-1}$ 
+        then \textbf{optimal cost $V_N^\star(x)$ uniformly continuous in $\R^n$}
+
+        \textbf{Note --} if $f(x,u,w)$ and $l(x,u)$ uniformly continuous in $x$, 
+        and $V_f(x)$ uniformly continuous $\forall x \in \R^n, u\in\U, w\in\W$,
+        then uniform continuity of $V_N(x,U)$ holds
+        \item If system has constraints on states and inputs, $l_f(x) := \lambda V(x)$, 
+        with $V(x)$ uniform continuous Lyap function in $\X_f$, $\lambda \geq 1$, 
+        $V_N{x,U}$ uniformly continuous in $x \forall x\in\X_N$ and $U\in \U^{N-1}$
+
+        Then there exists region $\Omega_r = \{x\in\R^n \mid V_N^\star(x) \leq r\} \subset \X_N$
+    \end{enumerate}
+    \textbf{Intuition: Formulation must be s.t. state constraints not active in RPI set where system is then ISS}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{REMARKS}}
+    \footnotesize
+    \begin{itemize}[leftmargin=1em]
+        \item If instead of uniform continuity required previously, only local continuity in the neighborhood of $x=w=0$ is given, results can be adapted to show local ISS
+        \item Extensions of suboptimal MPC solutions exist, if optimal MPC cost continuous
+        \item Various generalizations under reduced assumptions exist (e.g. avoiding certain continuity assumptions)
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SOFT-CONSTRAINED NOMINAL MPC}}
+    \begin{highlightbox}{}
+        \begin{align*}
+            \min_{U,{\color{color2}\epsilon_i}}\quad & l_f(x_N) + {\color{color2}l_\epsilon(\epsilon_N)} + \textstyle\sum_{i=0}^{N-1} l(x_i,u_i) + {\color{color2}l_\epsilon(\epsilon_i)} \\
+            \mathrm{s.t.}\quad & x_{i+1} = \bar{f}(x_i,u_i),\\
+            & u_i \in \U,\\
+            & x_0 = x(k),\\
+            & {\color{color2}H_x x_i \leq c_x + \epsilon_i},\\
+            & {\color{color2}H_N x_N \leq c_N + \epsilon_N}
+        \end{align*}
+    \end{highlightbox}
+    \footnotesize
+    \begin{itemize}
+        \item Goal: enlarge region of attraction $\X_N$
+        \item $l_\epsilon$ penalty on slack variables e.g. $v_1 \|\epsilon\|_1 + v_2 \|\epsilon\|_2^2$
+        \item $\X_N^{\mathrm{soft}}$ denotes enlarged feasible set 
+        \item No hard state constraints
+        \item $V_N^{\mathrm{soft}}(x(k))$ is not a Lyapunov function in $\X_N^{\mathrm{soft}}$ without further assumptions
+    \end{itemize}
+\end{whitebox}
+
+
+\begin{whitebox}{\textbf{SUMMARY: NOM. MPC FOR UNCERTAIN SYSTEMS}}
+    \footnotesize
+    \begin{itemize}
+        \item Idea: ignore noise and hope works
+        \begin{itemize}
+            \itemPro Simple, Often effective in practice 
+            \itemPro No knowledge of noise set $\W$ $\leadsto$ \emph{just works}
+            \itemPro Feasible set larger (can find solution, but it may not work)
+            \itemPro ROA might be larger than other approaches
+            \itemCon Works for linear systems, for nonlinear systems only under stronger continuity assumptions
+            (absence of state constraints, specific formulations)
+            \itemCon Very difficult to determine ROA 
+            \itemCon Hard to tune (no obvious way to tradeoff robustness vs. performance)
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}

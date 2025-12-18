@@ -1,0 +1,110 @@
+\section{ROBUST LEARNING-BASED MPC}
+
+\begin{whitebox}{\textbf{OVERVIEW}}
+    \scriptsize
+    \begin{tabular}{lllcc}
+        \textbf{Method} & \textbf{Type} & \textbf{Regression} & \textbf{Uncertainty Update} & \textbf{Guarantees} \\
+        \midrule 
+        RP-LBMPC & Robust & Any & X & \checkmark \\
+        RA-MPC & Robust & Set-member. & \checkmark & \checkmark \\
+        GP-MPC & Stoch. & BLR/GP & [\checkmark] & [Some]
+    \end{tabular}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Mildly nonlinear system: approximation by linear system with model error that contains nonlinearities and disturbances
+        \begin{align*}
+            x(k+1)=\underbrace{Ax(k)+Bu(k)}_{\text{nominal dynamics}}+\underbrace{\underbrace{g(x(k),u(k))}_{\text{Nonlinearities}}+w(k)}_{:=\bar{w}(k)\text{ model error}}
+        \end{align*}
+        \item Model error is bounded by polytope $\bar{w}\in\W$
+        \item Oracle $\mathcal{O}_k$ tries to learn disturbances and model error (e.g. using BLG, GP, NN, etc.) to increase performance
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ROBUST PERFORMANCE LBMPC}}
+    \begin{highlightbox}{}
+        \begin{alignat*}{2}
+            \min_{u} \quad &\textstyle\sum_{i=0}^{N-1} l(x_i, u_i) + l_f(x_N) \\
+            \mathrm{s.t.} \quad &x_{i+1} = Ax_i + Bu_i + \mathcal{O}_k(x_i, u_i) \qquad && \text{for performance} \\
+            &{\color{color2}z_{i+1} = Az_i + Bu_i} && {\color{color2}\text{for safety}} \\
+            &{\color{color2}z_i \in \X \ominus \F_i}, \quad u_i \in \U \ominus K\F_i \\
+            &{\color{color2}z_N \in \X_f \ominus \F_N} \\
+            &\bar{x}_0 = x(k), \quad {\color{color2}z_0 = x(k)}
+        \end{alignat*}
+    \end{highlightbox}
+    \footnotesize
+    \begin{itemize}
+        \item Same constraint-tightening as for constraint-tightening MPC
+        \begin{itemize}
+            \item Assuming $\bar{w}(k)\in\W$
+            \begin{align*}
+                \F_0 &= 0\\
+                \F_i &= \bigoplus_{j=0}^{i-1}(A+BK)^j\W
+            \end{align*}
+        \end{itemize}
+        \item Terminal RPI set $\X_f$
+        \begin{itemize}
+            \item Assuming stable $K$, find RPI set $\X_f$
+            \begin{align*}
+                &\X_f \subseteq \{x \mid x\in\X, Kx \in \U \} \\
+                &(A+BK)\X_f \oplus \W \subseteq \X_f
+            \end{align*}
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{MODEL SEPARATION}}
+    \footnotesize
+    \begin{itemize}
+        \item Nominal linear model (constraints $\leadsto$ safety)
+        \begin{align*}
+            z_{i+1} = A z_i + Bu_i
+        \end{align*}
+        \item Learned nonlinear model (cost $\leadsto$ performance)
+        \begin{align*}
+            x_{i+1} = Ax_i + Bu_i + \mathcal{O}_k(x_i,u_i)
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PERFORMANCE AND SAFETY}}
+    \footnotesize 
+    \begin{itemize}[leftmargin=1.5em]
+        \item Cost function depends on states of learned model, which uses $\mathcal{O}_k$
+        \item Recursive feasibility / robust constraint satisfaction not depend on $\mathcal{O}$
+        \item $\mathcal{O}_k$ can be time-varying as we want to update learned model
+        \item \textbf{While performance model can be updated online, uncertainty set $\W$ cannot as cannot ensure $\W_{k+1} \subseteq \W_k$}
+    \end{itemize}
+\end{whitebox}
+    
+\begin{whitebox}{\textbf{ROBUST FEASIBILITY/CONSTRAINT SATISFACTION}}
+    \footnotesize 
+    If $\X_f$ is RPI and $U$ is feasible for RP-LBMPC scheme, then applying $u(k)=u_0^\star$ gives 
+    \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+        \item Recursive feasibility
+        \item Robust constraint satisfaction $x\in\X, u\in\U$
+    \end{enumerate}
+    Constraints are robustly satisfied because they are decoupled from the performance and follow a robust MPC formulation w/ bounded uncertainties (not updated online)
+\end{whitebox}
+    
+
+\blue{Lemma -- Continuity of Value Function}
+\begin{whitebox}{}
+    \scriptsize 
+    Let $\X_N$ be feasible set of RP-LBMPC. If functions $l, l_f, \mathcal{O}_k$ are continuous, then $J_k^\star(x(k))$ is continuous on $\mathrm{int}(\X_N)$
+\end{whitebox}
+
+
+\begin{whitebox}{\textbf{Input To State Stability (ISS)}}
+    \footnotesize
+    Assume
+    \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+        \item Terminal set $\X_f$ RPI 
+        \item LBMPC optimization problem feasible for $x(0)$
+        \item Stage cost $l$, terminal cost $l_f$ \textbf{strictly convex, continuous, time-invariant}
+        \item System controlled with RP-LBMPC and $\mathcal{O}_k(x,u)=0$ is ISS
+    \end{enumerate}
+    Then system in closed-loop with RP-LBMPC is ISS wrt model mismatch $\bar{w}=g(x,u)+w$ and oracle $\mathcal{O}_k(x,u)$
+\end{whitebox}

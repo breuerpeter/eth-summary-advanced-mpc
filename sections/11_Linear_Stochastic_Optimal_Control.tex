@@ -1,0 +1,127 @@
+\section{LINEAR STOCHASTIC OPTIMAL CONTROL}
+
+\begin{itemize}
+    \item On how to handle stochastic disturbances
+    \item Consider Markov decision processes (MDPs) -> no parametric uncertainty 
+    \item Unconstrained case and case with halfspace/polytopic constraints looked at
+\end{itemize}
+
+\begin{whitebox}{\textbf{UNCONSTRAINED CASE}}
+
+\begin{highlightbox}{}
+    \begin{align*}
+        J^\ast(x)=\min_{\{\pi_k\}} &\quad \mathbb{E}\left(\sum_{k=0}^{\bar{N}}l_k(x,u)\right)
+        \\
+        \mathrm{s.t. }\quad x(k+1)&=f_k(x(k),u(k),w(k)),
+        \\   
+        u(k)&=\pi_k(x(k)),
+        \\
+         w(k)&\sim \mathcal{Q}^{w_k},\quad \text{i.i.d.}
+        \\   
+        x(0)&=x         
+    \end{align*}
+\end{highlightbox}
+
+\begin{whitebox}{\textbf{LINEAR QUADRATIC REGULATOR (LQR)}}
+    \footnotesize 
+    \begin{itemize}
+        \item LTI system with additive disturbances
+         \begin{equation}\label{5_dynamics}
+             x(k+1)=A x(k) + Bu(k)+w(k),\quad k=0,...,\bar{N}-1
+        \end{equation}
+        with the disturbance being zero-mean and identically distributed (i.i.d.):
+        \begin{equation}
+            \mathbb{E}(w(k))=0,\quad \text{var}(w(k))=\Sigma_w.
+        \end{equation}
+        The cost is a linear quadratic cost, with positive (semi-)definite matrices $P,Q\geq 0, R>0$:
+        \begin{equation}
+            J=\mathbb{E}\left(||x(\bar{N})||_P^2+\sum_{k=0}^{\bar{N}-1}||x(k)||_Q^2+||u(k)||_R^2\right).
+        \end{equation}
+        The goal is to find control policies $u(k)=\pi_k(x(k))$ that minimise the cost $J$ under the dynamics \eqref{5_dynamics}.
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{DYNAMIC PROGRAMMING (DP) SOLUTION}}
+    \footnotesize 
+    DP solves LQR problem backward in time, starting with an initialisation at final time step $\bar{N}$
+    \begin{equation}
+         J_{\bar{N}}^\ast=\mathbb{E}(||x(\bar{N})||_P^2|x(\bar{N})=x)=||x||_P^2.
+     \end{equation}
+     Using the fact that 
+    \begin{equation}
+        \mathbb{E}_w(||Ax+Bu+w||_P^2)=||Ax+Bu||_P^2+ \text{tr}(P\sigma_w),
+    \end{equation}
+    the solution of the unconstrained LQP does not depend on the disturbance $w$, as $w$ contributes for a constant term in the cost to optimise for. This is also true when recursively solving this problem (Riccati backwards recursion, solutions for $P_{i-1},u_i$ etc.). Finally, the solution for the optimal cost is
+    \begin{equation}
+        J^\ast(x)=J_0^\ast(x)=x^\top P_0 x+ c_0
+    \end{equation}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{FORWARD PLANNING SOLUTION}}
+    \footnotesize 
+    \begin{itemize}
+        \item Can be used with constraints (DP can't)
+        \item Even in unconstrained case, infinite-dimensional description of control policies and distributions is required; to solve this, restrain possible control policy class to open-loop input sequences ($\{\pi_k(x)\}=\{u_k\}$) and \textit{affine} policies ($\{\pi_k(x)\}=\{K_kx+v_k\}$), and consider normal distributions
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{OPEN-LOOP SEQUENCE}}
+    \footnotesize
+    In this case, we can reformulate the problem independently of $\Sigma_w$ as
+    \begin{align*}
+        \tilde{J}_{\text{seq}}^\ast(x)=\min_{\{u_k\}} &\; ||\mathbb{E}(x(\bar{N}))||_P^2+\sum_{k=0}^{\bar{N}-1}||\mathbb{E}(x(k))||_Q^2+||u(k)||_R^2\\
+        \text{s.t. } \mathbb{E}(x(k+1))&=A\mathbb{E} (x(k))+Bu_k\\   
+        \mathbb{E}(x(0))&=x
+    \end{align*}
+Open loop sequence is not very good concerning convergence properties. Feedback policies are doing a much better job.
+\end{whitebox}
+
+\begin{whitebox}{\textbf{AFFINE CONTROL POLICIES}}
+    \footnotesize 
+    \begin{itemize}
+        \item Use predefined feedback gain $K$ and expected values $\bar{x}=\mathbb{E}(x(k))$, $\bar{u}_k=\mathbb{E}(u(k))$:
+        \begin{equation*}
+            \{\pi_k(x)\}=\{K(x-\bar{x}_k)+\bar{u}_k\}.
+        \end{equation*}
+     \end{itemize}
+    The open-loop optimisation problem remains the same as in the open-loop sequence case, but the control policy is doing a better job when looking at convergence.
+\end{whitebox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{CONSTRAINED CASE}}
+    \begin{whitebox}{\textbf{CHANCE CONSTRAINTS}}
+        \footnotesize
+        \begin{equation*}
+            \Pr(x(k)\in\X)\geq p.
+        \end{equation*}
+         \begin{itemize}
+             \item Evaluation is challenging even for simple case of affine feedback control policy and Gaussian i.i.d. disturbances (and thus Gaussian state distribution)
+             \item Halfspace are a tractable case
+                \begin{equation*}
+                    \X=\{x|h^\top x\leq b\}.
+                \end{equation*}
+                \begin{itemize}
+                    \item Chance constraint is Gaussian distribution
+                    \item Use CDF $\phi$:
+                    \begin{equation*}
+                        \mathrm{Pr} (x(k)\in\X)\geq p \Leftrightarrow h^\top \mathbb{E}(x(k))\leq b- \sqrt{h^\top \text{var}(x(k))h}\phi^{-1}(p)
+                    \end{equation*}
+                    \begin{itemize}
+                        \item Can be seen as a tightened constraint in comparison to the first approach where constraint where directly applied to the expectation value ($h^\top\mathbb{E} (x(k))\leq b$). The variance $\mathrm{Var}(x(k))$ can be iteratively precomputed.
+                    \end{itemize}
+                \end{itemize}
+         \end{itemize}
+    \end{whitebox}
+\end{whitebox}
+
+ \begin{whitebox}{\textbf{TRANSFER TO MPC}}
+    \footnotesize
+     \begin{itemize}
+         \item MPC is unlike SOC (offline optimization with linear feedback)
+         \begin{itemize}
+             \item Receding horizon control with model mismatch means prediction different to closed-loop behavior
+             \item Nonlinear feedback
+        \end{itemize}
+        \item Chance constraints having non-zero probability of being violated gives rise to concerns about feasibility guarantees
+     \end{itemize}
+ \end{whitebox}

@@ -1,0 +1,120 @@
+\section{INVARIANCE-BASED SAFETY FILTER}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Disturbance-free case
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SAFE SET BASED ON CONTROL INVARIANCE}}
+    \footnotesize
+    Maximum control invariant set provides largest safe set $\leadsto$ \underline{\textbf{But}} difficult to compute\\
+    Idea: practical way to find safe set is to restrict class of possible inputs and consider a set that is PI under a fixed control policy $\pi$
+\end{whitebox}
+
+\blue{Control Invariant Set}
+\begin{whitebox}{}
+    \scriptsize
+    Set $\mathcal{C}\subseteq \X$ is control invariant if
+    \begin{align*}
+        x(k)\in\mathcal{C} \qquad \Rightarrow \exists u(k)\in\U \text{ s.t. } f(x(k),u(k)) \in\mathcal{C} \qquad \forall k \in \mathbb{N}^+
+    \end{align*}
+    Defines states for which exists a controller that will satisfy constraints for all time
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SAFE SET BASED ON INVARIANCE}}
+    \footnotesize
+    Set $\mathcal{O}$ positive invariant set for system $x(k+1) = f(x(k), \pi(x(k)))$ if 
+    \begin{align*}
+        x(k) \in \mathcal{O} \quad \rightarrow \quad x(k+1) \in \mathcal{O}, \quad \forall k\in\{0,1,\dots\}
+    \end{align*}
+    if invariant set within constraints, it provides set of initial states from which trajectory never violates system constraints $\leadsto$ $\mathcal{O}\subseteq \X$ is \underline{\textbf{safe set}}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SAFETY CONTROLLER}}
+    \footnotesize
+    \begin{itemize}
+        \item Provides backup plan in case the learned input $u_L$ causes system to leave the PI set $\mathcal{O}$
+        \item Design \underline{\textbf{safety controller}} $\pi_s(x)$ 
+        with large corresponding invar set $\mathcal{O}\subseteq\X$ 
+        for controlled system $f(x,\pi_s(x))$ while ensuring $\pi_s(x)\in\U \forall x\in\mathcal{O}$
+        \begin{align*}
+            \pi_f(u_L,x) = 
+            \begin{cases}
+                u_l & \text{if $f(x,u_l)\in\mathcal{O}$ and $u_L\in\U$} \\
+                \pi_s(x) & \text{otherwise (maintains invar properties of $\pi_s$)}
+            \end{cases}
+        \end{align*}
+        \underline{\textbf{Note:}} 1-step-ahead prediction is enough due to invariant set property
+        \item Practical: formulate safe set as level set of \underline{\textbf{safety value function}} (Lyapunov function)
+        \begin{align*}
+            \mathcal{S} = \{x \in \R^n \mid V(x) \leq 1\}
+        \end{align*}
+
+        \underline{\textbf{Invariant set from Lyapunov Function:}} let $V$ be s.t. $V(f(x))-V(x) \leq 0$, then 
+        \begin{align*}
+            Y := \{x \mid V(x) \leq \alpha\}
+        \end{align*}
+        a level set of $V$ is an invariant set for all $\alpha \geq 0$
+        \begin{align*}
+            \leadsto \pi_f(u_L,x) = 
+            \begin{cases}
+                u_l(x) & \text{if $V(f(x,u_L(x)))\leq 1, u_L(x)\in\U$} \\
+                \pi_s(x) & \text{otherwise}
+            \end{cases}
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{COMPUTATION VIA SDP FOR LINEAR SYSTEMS}}
+    \footnotesize
+    \begin{itemize}
+        \item Linear system
+        \begin{align*}
+            x(k+1)=(A+BK)x(k)
+        \end{align*}
+        \item Approach: select control law $\pi_s(x) = Kx$, define safe set as (ellipsoidal) level set of value function $V(x)=x^\top Px$: $\mathcal{S}=\{x\mid x^\top P x \leq 1\}$
+        (=invariant set)
+        \item Goal: maximize $\mathcal{S}$ subj. to invariance-based safe set conditions:\\
+        GENERAL (for all systems and $V$):
+        \begin{itemize}
+            \item Invariance: $V(x(k))\leq 1\implies V(x(k+1))\leq 1$
+            \item Constraint satisfaction: $S\subseteq \mathcal{X}$
+            \item Feasibility of safety controller: $\pi_s(x)\in\mathcal{U}\ \forall x\in\mathcal{S}$
+        \end{itemize}
+
+        For LINEAR system:
+        \begin{itemize}[leftmargin=1.5em]
+            \item Invariance $x^\top(A+BK)^\top P (A+BK)x \leq x^\top P x$
+            \item Constraint satisfaction $\mathcal{S}\in\X$
+            \item Feasibility of safety controller $\pi_s(x) = Kx \in\U \forall x \in \mathcal{S}$
+        \end{itemize}
+        Idea: maximize size of $S$ by maximizing $\det P^{-\sfrac{1}{2}}$ (equivalent to convex formulation $-2\log\det P^{-\frac{1}{2}}$\\
+
+        Condition 1: invariance
+        \underline{\textbf{LMI Formulation Invariance:}} (using Schur's complement)
+        \begin{align*}
+            \begin{bmatrix}
+                P^{-1} & P^{-1}(A+BK)^\top \\
+                (A+BK)P^{-1} & P^{-1}
+            \end{bmatrix}
+            \succeq 0
+        \end{align*}
+
+        Condition 2: state and input constraints 
+        \underline{\textbf{LMI Formulation Constraints:}} with $Y=KP^{-1}$
+        State constraints: consider each half-space $j$ of the polytopic set individually. Combine with $x^\top x\leq 1$ to get 
+        \begin{align*}
+            \mathcal{S}\subseteq\mathcal{X}\Longleftrightarrow [H_x]_jP^{-1}[H_x]^\top_j\leq[b_x]_j^2\ \forall j
+        \end{align*}
+        \begin{align*}
+            \begin{bmatrix}
+                [b_u]_j^2 & [H_u]_j Y \\
+                Y^\top[H_u]_j^\top & P^{-1}
+            \end{bmatrix}
+            \geq 0 \quad \forall j
+        \end{align*}
+        Use semi-definites solver to solve the optimisation problem i.e. maximize the size of $S$ s.t. the 3 conditions above hold
+    \end{itemize}
+\end{whitebox}

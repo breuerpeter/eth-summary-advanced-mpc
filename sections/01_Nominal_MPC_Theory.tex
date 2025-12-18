@@ -1,0 +1,256 @@
+\section{NOMINAL MPC THEORY}
+
+\begin{yellowbox}{\textbf{NOMENCLATURE}}
+    \begin{tabularx}{\columnwidth}{>{\RaggedRight}m{2.0cm}>{\RaggedRight}m{5.5cm}}
+        $k$ & Timestep\\
+        \addlinespace[2pt]
+        $x(k)$ & State\\
+        \addlinespace[2pt]
+        $u(k)$ & Control input\\
+        \addlinespace[2pt]
+        $\pi(k)$ & Control policy\\
+        \addlinespace[2pt]
+        $\pi_f(k)$ & Terminal control policy\\
+        $w(k)$ & Disturbance/noise\\
+        \addlinespace[2pt]
+        $X:=\{x_i\}$ & Sequence of states\\
+        \addlinespace[2pt]
+        $U:=\{u_i\}$ & Sequence of inputs\\
+        \addlinespace[2pt]
+        $W:=\{u_i\}$ & Sequence of disturbances\\
+        \addlinespace[2pt]
+        $\X$ & Set of feasible states\\
+        \addlinespace[2pt]
+        $\U$ & Set of feasible inputs\\
+        \addlinespace[2pt]
+        $\W$ & Set of possible disturbances\\
+        \addlinespace[2pt]
+        $f(\cdot)$ & DT TI nonlinear system\\
+        \addlinespace[2pt]
+        $\bar{f}(\cdot)$ & DT TI nominal nonlinear system\\
+        \addlinespace[2pt]
+        $f_\pi(\cdot)$ & $f$ under control policy $\pi$\\
+        \addlinespace[2pt]
+        $\bar{f}_\pi(\cdot)$ & $\bar{f}$ under control policy $\pi$\\
+        \addlinespace[2pt]
+        $\phi(\cdot)$ & Solution to DT TI nonlinear system \\
+        \addlinespace[2pt]
+        $\bar{\phi}(\cdot)$ & Solution to DT TI nominal nonlinear system\\
+        \addlinespace[2pt]
+        $l$ & Stage cost\\
+        \addlinespace[2pt]
+        $l_f$ & Terminal cost\\
+        \addlinespace[2pt]
+        $\X_f$ & Terminal set\\
+        \addlinespace[2pt]
+        $\X_N$ & Feasible set
+    \end{tabularx}
+\end{yellowbox}
+
+\begin{whitebox}{\textbf{SYSTEM DEFINITIONS}}
+    \begin{itemize}
+        \item DT TI nonlinear system
+        \begin{align*}
+            x(k+1) = f(x(k), u(k), w(k))
+        \end{align*}
+        with solution at timestep $k$
+        \begin{align*}
+            \phi(k, x(0), U, W)
+        \end{align*}
+        \item DT TI nonlinear nominal system (without noise)
+        \begin{align*}
+                \bar{x}(k+1) = \bar{f}(\bar{x}(k), u(k))
+        \end{align*}
+        with solution at timestep $k$
+        \begin{align*}
+            \bar{\phi}(k, x(0), U)
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{MPC DESIGN GOALS}}
+    \small
+    Design control law $u(k) = \pi(x(k))$ s.t.
+    \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+        \item \textbf{Constraint satisfaction}: $x(k) \in \X, u(k) \in \U$ for all disturbance realizations
+        \item \textbf{Stability}: $x$ converges to neighborhood of origin
+        \item \textbf{Performance}: optimize (expected/worst case) ``performance''
+        \item Maximizes the set $\{x(0) \mid \mathrm{(1)-(3)} \ \textrm{met} \}$
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{FUNCTION CLASSES}}
+    \blue{$\K$ Function} 
+    \begin{whitebox}{}
+        \footnotesize
+        $\gamma: \R_{\geq 0} \to \R_{\geq 0}$ of class $\K$ if 
+        \begin{itemize}
+            \item Continuous
+            \item Strictly increasing
+            \item $\gamma(0)=0$
+        \end{itemize}
+    \end{whitebox}
+    \blue{$\K_\infty$ Function} 
+    \begin{whitebox}{}
+        \footnotesize
+        $\gamma: \R_{\geq 0} \to \R_{\geq 0}$ of class $\K_\infty$ if
+        \begin{itemize}
+            \item $\K$ function
+            \item $\gamma(s)\xrightarrow{s\to\infty}\infty$
+        \end{itemize}
+    \end{whitebox}
+
+    \blue{$\KL$ Function} 
+    \begin{whitebox}{}
+        \footnotesize
+        $\beta: \R_{\geq 0} \times \mathbb{Z}_{\geq 0} \to \R_{\geq 0}$ of class $\KL$ if 
+        \begin{itemize}
+            \item $\beta(\cdot, k)$ of class $\K\ \forall$ fixed $k \geq 0$
+            \item $\beta(s, \cdot)$ non-increasing $\forall$ fixed $s \geq 0$
+            \item $\beta(s,k)\xrightarrow{k\to\infty}0$
+        \end{itemize}
+    \end{whitebox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{FUNCTION PROPERTIES}}
+    \blue{Positive Definiteness} 
+    \begin{whitebox}{}
+        \footnotesize
+        $V: \R^a \to \R_{\geq 0}$ is positive definite if
+        \begin{itemize}
+            \item $V(0)=0$
+            \item $\exists$ $\K$-function $\alpha$ s.t. $V(x) \geq \alpha(\|x\|)$
+        \end{itemize}
+    \end{whitebox}
+
+    \blue{Uniform Continuity}
+    \begin{whitebox}{}
+        \footnotesize
+        $f(x,y):A\times B\to\R^c$, $A \subseteq \mathbb{R}^a$, $B \subseteq \mathbb{R}^b$ uniformly continuous in $x$ $\forall x\in A, y \in B$ iff $\exists$ $K_\infty$ function $\sigma$ s.t.
+        \begin{align*}
+            \| f(x_1,y) - f(x_2,y) \| \leq \sigma(\|x_1 - x_2\|) \forall x_1, x_2 \in A, \forall y \in B
+        \end{align*}
+        i.e. the difference can be bound  by $\K_\infty$ function
+    \end{whitebox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SETS}}
+    \blue{Positive Invariant (PI) Set}
+    \begin{whitebox}{}
+        \small
+        $\mathcal{O}$ is PI set for $x(k+1) = f(x(k), \pi(x(k)))$ if 
+        \mathbox{
+            x \in \mathcal{O} \Rightarrow x(k+1) \in \mathcal{O}\ \forall k
+        }
+    \end{whitebox}
+    \blue{Robust Positive Invariant (RPI) Set}
+    \begin{whitebox}{}
+        \small
+        $\mathcal{O}^{\W}$ is RPI set for $x(k+1) = f(x(k), \pi(x(k)), w(k))$ if 
+        \mathbox{
+            x \in \mathcal{O}^{\W} \Rightarrow x(k+1) \in \mathcal{O}^{\W}\ \forall k,w \in \W
+        }
+    \end{whitebox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{LYAPUNOV STABILITY}}
+    \blue{Asymptotic Stability} 
+    \begin{whitebox}{}
+        \small
+        The origin is asymptotically stable in $\Omega$ if $\exists$ $\KL$ function $\beta$ s.t
+        \begin{align*}
+            \|\bar{\phi}_\pi(j,x(0))\| \leq \beta(\|x(0)\|,j)\ \forall j\geq 0,\ \forall x(0)\in\Omega
+        \end{align*}
+        where $\Omega$ is PI set for $x(k+1) = \bar{f}_\pi(x(k))$
+    \end{whitebox}
+
+    \blue{Lyapunov Function}
+    \begin{whitebox}{}
+        \small
+        $V: \R^n \to \R_{\geq 0}$ is a Lyapunov function in $\Omega$ for $x(k+1) = \bar{f}_\pi(x(k))$ if $\exists$ 
+        3 $\K_\infty$ functions $\alpha_{\{1,2,3\}}$
+        \begin{align*}
+            \alpha_1(\|x\|) \leq V(x) &\leq \alpha_2(\|x\|) \\
+            V(\bar{f}_\pi(x)) - V(x) &\leq -\alpha_3(\|x\|)\\
+            \forall x \in \Omega
+        \end{align*}
+        where $\Omega$ is PI set for $x(k+1) = \bar{f}_\pi(x(k))$
+    \end{whitebox}
+
+    \blue{Lyapunov Stability Theorem} 
+    \begin{whitebox}{} 
+        \small
+        If $\exists$ Lyapunov function in $\Omega$ for the system, then the origin is asymptotically stable in $\Omega$ (region of attraction $\Omega$ is PI set for $x(k+1) = \bar{f}_\pi(x(k))$)
+    \end{whitebox}
+\end{whitebox}
+    
+\begin{whitebox}{\textbf{FEASIBILITY AND STABILITY}}
+    \begin{itemize}
+        \item Idea: choose terminal ingredients ($l_f(\cdot)$ and $\X_f$) to {\color{color2} mimic infinite horizon} and to ensure feasibility and stability by design
+    \end{itemize}
+
+    \begin{yellowbox}{\textbf{NOMINAL MPC}}
+        \begin{align*}
+            \min_{X,U}\quad & \sum_{i=0}^{N-1}l(x_i,u_i) && \text{Objective to minimize}\\
+            \mathrm{s.t.}\quad & x_{i+1}=f(x_i,u_i) && \text{System model}\\
+            & x_i\in\mathcal{X} && \text{State constraints}\\
+            & u_i\in\mathcal{U} && \text{Input constraints}\\
+            & x_0=x(k) && \text{Measurement/initialization}
+        \end{align*}
+    \end{yellowbox}
+
+    \begin{yellowbox}{\textbf{NOMINAL MPC WITH GUARANTEES}}
+        \begin{align*}
+            \min_{X,U}\quad & l_f(x_N)+\sum_{i=0}^{N-1}l(x_i,u_i)\\
+            \mathrm{s.t.}\quad & x_{i+1}=\bar{f}(x_i,u_i)\\
+            & x_i\in\mathcal{X}\\
+            & u_i\in\mathcal{U}\\
+            & x_N\in\mathcal{X}_f\\
+            & x_0=x(k)
+        \end{align*}
+    \end{yellowbox}
+
+    \begin{whitebox}{\textbf{ASSUMPTIONS}}
+        \footnotesize
+        \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+            \item Stage cost is positive definite $\implies \exists \ \K_\infty$ function $\alpha_l$ s.t.
+            \begin{align*}
+                l(x,u) \geq \alpha_l(\|x\|) \forall x \in \X,u \in \U
+            \end{align*}
+            \item Terminal set $\X_f$ is PI under local control law $\pi_f(x)$
+            \item All state and input constraints satisfied in $\X_f$
+            \item Origin contained in $\X_f$
+            \item Terminal cost $l_f$ is Lyapunov function in $\X_f$ and satisfies the decrease condition
+            \begin{align*}
+                \qquad l_f(x_{i+1}) - l_f(x_i) \leq -l(x_i, \pi_f(x_i))\ \forall x_i \in \X_f
+            \end{align*}
+            and $\exists \ \K_\infty$ functions $\alpha_{1,f}, \alpha_{1,f}$ s.t.
+            \begin{align*}
+                \qquad \alpha_{1,f}(\|x\|) \leq l_f(x) \leq \alpha_{2,f}(\|x\|)\ \forall x\in\X_f
+            \end{align*}
+        \end{enumerate}
+    \end{whitebox}
+    
+
+
+    \blue{Theorem} under the above assumptions
+    \begin{whitebox}{}
+        \footnotesize
+        The feasible set $\X_N$ is positive invariant and the origin is asymptotically stable for the closed-loop system 
+        under the MPC control law $\pi_N^{\mathrm{nom}}(x)$ with region of attraction $\X_N$
+    \end{whitebox}
+    \blue{Proof}
+    \begin{whitebox}{}
+        \footnotesize
+        \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+            \item \textbf{Recursive Feasibility}: shift optimal input sequence and observe that $\X_f$ is PI under $\pi_f$
+            \begin{enumerate}
+                \item Assume feasibility of $x(k)$ with optimal control sequence $\{u_0^\star, \dots, u_{N-1}^\star\}$
+                \item At $x(k+1)$, the control sequence $\tilde{U} = \{u_1^\star, \dots, u_{N-1}^\star, \pi_f(x_N^\star)\}$ is feasible
+            \end{enumerate}
+            Terminal constraint provides recursive feasibility, $\X_N$ invariant
+            \item \textbf{Asymptotic Stability}: prove that MPC cost $V_N^\star(x)$ is a Lyapunov function
+        \end{enumerate}
+    \end{whitebox}
+    
+\end{whitebox}

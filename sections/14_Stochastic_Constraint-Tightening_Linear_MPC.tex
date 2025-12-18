@@ -1,0 +1,118 @@
+\section{STOCHASTIC CONSTRAINT-TIGHTENING LINEAR MPC}
+
+\begin{whitebox}{\textbf{STOCHASTIC CONSTRAINT-TIGHTENING MPC}}
+    \footnotesize
+    \begin{itemize}
+        \item Problem: unbounded stochastic $w$ can drive $x$ into infeasible region
+        \item Problem: Assume maximum size of disturbance $\leadsto$ robust techniques
+        \item Mix of stochastic and robust approach
+        \item Stochastic disturbance with bounded support
+        \begin{align*}
+            w(k)\sim\mathcal{Q}^w,\ w(k)\in\W
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+    
+\begin{whitebox}{\textbf{RECURSIVE FEASIBILITY}}
+    \scriptsize
+    \begin{align*}
+        \underbrace{\text{Robustly ensure \textbf{chance} constraints}}_{\text{This approach}}
+        \neq 
+        \underbrace{\text{Robustly ensure \textbf{deterministic} constraints}}_{\text{Robust MPC}}
+    \end{align*}
+    \footnotesize
+    This approach enforces chance constraints w.r.t. all possible previous disturbances ($i-1$ steps robust, 1 step stochastic); also enforce a terminal invariant set robustly
+\end{whitebox}
+    
+
+\begin{whitebox}{\textbf{CHANCE CONSTRAINTS}}
+    \footnotesize 
+    \begin{itemize}
+        \item $\F_w(p)$ set contains $w$ with probability $p$
+    \end{itemize}
+    Considering the constraint-tightening MPC approach, first note that
+    \begin{equation}
+        \{z_i\}\subseteq \X\ominus\F_i \Leftrightarrow \{z_i\}\oplus\F_i \subseteq \X.
+    \end{equation}
+    In this mixed method, instead of having purely robust constraint as
+    \begin{equation}
+        \{z_i\}\oplus \W\oplus (A+BK)\W\oplus ...\oplus (A+BK)^{i-1}\W\subseteq \X,
+    \end{equation}
+    we have
+    \begin{align*}
+        {\color{color2} \mathrm{Pr}(}
+        \{ {\color{color2}\bar{x}_i + w_{i-1}} \} 
+        \oplus A_K\W \oplus \dots \oplus A_K^{i-1}\W
+        \subseteq \X{\color{color2}) \geq p}  \\
+        \Leftarrow \qquad 
+        {\color{color2}\{\bar{x}_i\} \oplus \F_w(p)} \oplus (A+BK)\F_{i-1} \subseteq \X,\ i\in[1,N-1]
+    \end{align*}
+    where $\bar{x}_i=\mathbb{E}(x_i|x(k))$ is the expected state at time step $i$. This is equivalent to 
+    \begin{equation}
+        \{\bar{x}_i\}\oplus \F_w(p)\oplus (A+BK)\W\oplus ...\oplus (A+BK)^{i-1}\W\subseteq \X.
+    \end{equation}
+\end{whitebox}
+
+\begin{highlightbox}{}
+    \small
+    \begin{align*}
+        \min_{\bar{u}_i} \quad &\textstyle\sum_{i=0}^{N-1} \|\bar{x}_i\|_Q^2 + \|\bar{u}_i\|_R^2 + \|\bar{x}_N\|_P^2 \\
+        \mathrm{s.t.} \quad &\bar{x}_{i+1} = A\bar{x}_i + B\bar{u}_i\\
+        &\bar{x}_i \in \X 
+        \underbrace{\ominus \ (A+BK)\F_{i-1}}_{\text{i-1-steps robust}}
+        {\color{color2}\underbrace{\ominus \ \F_w^x(p)}_{\text{1-step stochastic}}}
+        \quad i={\color{color2}1},\dots,N-1 \\
+        &\bar{x}_N \in \X_f \ominus \F_N, \\
+        &\bar{x}_0 = x(k)\\
+        &\text{Note: neglecting input constraints}
+    \end{align*}
+\end{highlightbox}
+
+\resizebox{\linewidth}{!}{
+            \includegraphics[
+            page = {52},
+            trim = {20mm, 10mm, 15mm, 15mm},
+            clip
+            ]{media/06_stochasticMPC1.pdf}
+    }
+
+\resizebox{\linewidth}{!}{
+            \includegraphics[
+            page = {12},
+            trim = {14mm, 6mm, 13mm, 10mm},
+            clip
+            ]{media/06_SMPC1.pdf}
+    }
+
+\begin{whitebox}{\textbf{CLOSED-LOOP CHANCE CONSTRAINT SATISFACTION}}
+        \footnotesize 
+        Desired closed-loop chance constraints 
+        \begin{align*}
+            (*)\quad \mathrm{Pr}\{x(k)\in\X \mid x(0)\} \geq p \qquad \forall k \geq 0
+        \end{align*}
+        But this approach ensures (the stronger condition)
+        \begin{align*}
+            (**)\quad \mathrm{Pr}\{x({\color{color2}k+1})\in\X \mid x({\color{color2}k})\} \geq p \qquad \forall k \geq 0
+        \end{align*}
+        It is obvious that $(**) \Rightarrow (*)$
+        \begin{align*}
+            &\mathrm{Pr}\{x({\color{color2}k+1})\in\X \mid x({\color{color2}0})\} 
+            = \\
+            &\textstyle\int 
+            \underbrace{\mathrm{Pr}\{x({\color{color2}k+1})\in\X \mid x({\color{color2}k})\}}_{\geq p} 
+            \mathrm{Pr}\{x({\color{color2}k})\in\X \mid x({\color{color2}0})\} 
+            dx(k) \geq p
+        \end{align*}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize
+    \begin{itemize}
+        \itemPro Recursive feasibility properties follow from robust case 
+        \itemPro Tractable for polytopic $\W$ and 1/2-space chance constraints (or collection thereof)
+        \itemPro Asymptotic average performance directly applicable
+    \end{itemize}
+\end{whitebox}
+
+ 
+    

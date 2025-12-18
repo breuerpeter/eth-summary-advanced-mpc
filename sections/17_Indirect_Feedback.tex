@@ -1,0 +1,21 @@
+\section{INDIRECT FEEDBACK}
+
+\begin{itemize}
+    \item Any noise
+    \item Idea: decouple performance (considers feedback) and constraint satisfaction
+    \item Feedback is "indirect" as it only appears in the cost function
+\end{itemize}
+
+    \begin{highlightbox}{}
+        \footnotesize 
+        \begin{alignat*}{2}
+            \min_{\bar{v}_i} \quad &\textstyle\sum_{i=0}^{N-1} \|\bar{x}_i\|_Q^2 + \|\bar{u}_i\|_R^2 + \|\bar{x}_N\|_P^2 \\
+            \mathrm{s.t.} \quad &\bar{x}_{i+1} = A\bar{x}_i + B\bar{u}_i \quad && \text{uncertain for performance}\\
+            &{\color{color2} z_{i+1} = A z_i + B v_i} && {\color{color2}\text{nominal for safety}} \\
+            &\bar{e}_i = \bar{x}_i - z_i, \\
+            &\bar{u}_i=K\bar{e}_i+v_i,\\
+            &{\color{color2} z_i \in \X \ominus \ \F_{i+k}^p}  && \\
+            &{\color{color2} z_N \in \mathcal{Z}_f \subset \X \ominus \F_\infty^p} \\
+            &\bar{x}_0 = x(k), \quad {\color{color2} z_0 = z(k) = z_{1|k-1}}
+        \end{alignat*}
+    \end{highlightbox}

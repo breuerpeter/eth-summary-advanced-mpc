@@ -1,0 +1,67 @@
+\section{ROBUST INVARIANCE-BASED SAFETY FILTER}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item With bounded disturbances $w\in\mathcal{W}$ present (use RPI set)
+    \end{itemize}
+\end{whitebox}
+
+\blue{Robust Control Invariant Set}
+\begin{whitebox}{}
+    \footnotesize
+    As for the disturbance-free case, the RPI sets are only a simplified version of robust control invariant sets:
+    A set $\mathcal{C}\subseteq \X$ is said to be a \textit{robust control invariant set} if 
+    \begin{equation*}
+        x(k)\in \mathcal{C} \;\Rightarrow\; \exists u(k)\in \mathcal{U} \text{ s.t. } f(x(k),u(k),w(k))\in \mathcal{C},\quad\forall w\in\W, k\in \mathbb{N}^+
+    \end{equation*}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SAFE SET BASED ON ROBUST INVARIANCE}}
+    \footnotesize
+    \underline{\textbf{Approach:}} select control law $\pi_s(x) = Kx$, define safe set as  level set of value function $\mathcal{S}=\{x\mid x^\top P x \leq 1\}$
+    (=invariant set)
+
+    \underline{\textbf{Goal:}} maximize $\mathcal{S}$ subj. to invariance-based safe set conditions:
+    \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+        \item {\color{color2} Robust} invariance $x^\top P x \leq 1 \Rightarrow x^\top(A+BK)^\top P (A+BK)x \leq 1 \quad {\color{color2} \forall w\in\W}$
+        \item Constraint satisfaction $\mathcal{S}\in\X$
+        \item Feasibility of safety controller $\pi_s(x) = Kx \in\U \forall x \in \mathcal{S}$
+    \end{enumerate}
+
+    \begin{itemize}[leftmargin=1.5em]
+        \item Simple approach: compute stabilizing $K$ and RPI set
+        \item Optimiz over $K$ and $P$
+        \begin{itemize}[leftmargin=1.5em]
+            \item (2), (3) can be written as LMIs in $P^{-1}$
+            \item (1) can be bilinear matrix inequality in $P^{-1}, Y=KP^{-1}$ using \underline{\textbf{S-Procedure}}
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{EFFECTS OF PERFORMANCE}}
+    \footnotesize
+    \textbf{Filter interventions can negatively affect performance of learning algorithm}, therefore penalize the use of safety filter inputs in the learning algorithm:
+
+    \underline{\textbf{Common approach:}} inclusion of safety metric $V$ in learning controller
+    
+    Example: add \underline{\textbf{barrier term}} to cost used in learning algorithm 
+    \begin{align*}
+        C_s(x,u) = C(x,u) - \gamma \log(1-V(x))
+    \end{align*}
+    $\leadsto$ barrier to infinity at boundary of safe set
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize
+    \begin{itemize}
+        \itemPro Works
+        \itemCon \textbf{Explicit computation of safe set and controller can result in:}
+            \begin{itemize}[leftmargin=1.5em]
+                \item conservatism 
+                \item challenging design / computation
+                \item scalability issues 
+            \end{itemize}
+        \end{itemize}
+        \underline{\textbf{Idea:}} approximate maximum control invariant set with MPC (i.e. use MPC formulation to compute the safe set)
+\end{whitebox}

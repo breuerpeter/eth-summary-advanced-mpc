@@ -1,0 +1,45 @@
+\section{LINEAR TUBE-MPC}
+
+\begin{whitebox}{\textbf{LINEAR TUBE-MPC}}
+    \begin{itemize}
+        \item Uses RPI set $\E$ (calculated offline; fixed size)
+        \item Only minimally more computationally expensive than nominal MPC (extra optimisation variable $z$) and higher (offline) design cost (to get $\E$)
+        \item \textbf{RPI Set:} $\E$ (offline; fixed size)
+        \item \textbf{Initial Constraint:} $x \in z_0 \oplus \E$
+        \item \textbf{Control Law:} $\mu_{\mathrm{tube}}(x) = K(x-z_0^\star(x)) + v_0^\star(x)$
+    \end{itemize}
+    \begin{highlightbox}{}
+        \begin{align*}
+            \min_{V, z_0} \quad & \textstyle\sum_{i=0}^{N-1} l(z_i, v_i) + l_f(z_N) \\
+            \mathrm{s.t.} \quad &z_{i+1} = Az_i + Bv_i,\\
+            &z_i \in \bar{\X} = {\color{color2}\X \ominus \E},\\
+            &v_i \in \bar{\U} = {\color{color2}\U \ominus K\E},\\
+            &z_N \in \X_f,\\
+            &{\color{color2}x \in \{z_0\}\oplus \E}
+        \end{align*}
+    \end{highlightbox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ROBUST STABILITY}}
+    \footnotesize
+    \begin{enumerate}
+        \item Assume $l_f, \X_f, \pi_f$ designed well, 
+        feasible at $k=0$ with initial condition$x(0)$
+        \item Then tube-MPC \textbf{recursively feasible}, and $x(k)$ converges to set $\E$ for the closed-loop system
+        \begin{align*}
+            Ax(k) + B\mu_{\mathrm{tube}}(x(k)) +  w(k)
+        \end{align*}
+        and constraints on $x$ and $u$ are satisfied
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize
+    \begin{itemize}
+        \item Robust constraint satisfaction 
+        \item Clearly defined ROA
+        \item Strong conv./stab. guarantees
+        \item Smaller feasible set
+        \item RPI set $\E$ increases offline complexity and online implementation
+    \end{itemize}
+\end{whitebox}

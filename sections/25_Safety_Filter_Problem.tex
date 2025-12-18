@@ -1,0 +1,26 @@
+\section{SAFETY FILTER PROBLEM}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Learned input (e.g. from RL) have no guarantees to satisfy constraints
+        \item Idea: augment any learning-based controller with safety guarantees
+        \item Goal: verify control input and modify with a safety filter $\pi_f(u_L,x)$ if required to ensure safety at all future times
+        \item Main goals:
+        \begin{itemize}
+            \item Maximize size of safe set $\mathcal{O}$
+            \item Interfere with the learned input $u_L$ as little as possible
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\blue{Safe Set}
+\begin{whitebox}{}
+    \scriptsize
+    Set $\mathcal{S}$ is \underline{\textbf{safe set}} for dynamical system wrt constraints $\X$ if $\forall x(0)\in\mathcal{S}$ we have
+    \begin{align*}
+        x(k)\in\X \quad \forall k\geq 0
+    \end{align*}
+    \underline{\textbf{Note:}} $\mathcal{S} \neq \X$ and finding maximal $\mathcal{S}$ can be very hard
+\end{whitebox}
+    

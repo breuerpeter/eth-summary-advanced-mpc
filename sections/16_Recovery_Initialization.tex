@@ -1,0 +1,55 @@
+\section{RECOVERY INITIALIZATION}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \begin{itemize}
+        \item Unimodal (e.g. Gaussian) noise
+        \item Recovery initialization with PRS different than open-loop stochastic linear MPC
+    \end{itemize}
+\end{whitebox}
+
+\begin{highlightbox}{}
+    \small
+    \begin{align*}
+        \min_{\bar{u}_i} \quad &\textstyle\sum_{i=0}^{N-1} \|\bar{x}_i\|_Q^2 + \|\bar{u}_i\|_R^2 + \|\bar{x}_N\|_P^2 \\
+        \mathrm{s.t.} \quad &\bar{x}_{i+1} = A\bar{x}_i + B\bar{u}_i \\
+        &\bar{x}_i \in \X \ {\color{color2}\ominus \ \F_{i+k}^p} \\
+        &\bar{x}_N \in \mathcal{Z}_f \subset \X \ {\color{color2}\ominus \F_\infty^p} \\
+        &{\color{color2}\bar{x}_0 = \begin{cases}
+            x(k) & \text{if feasible, } \Sigma_0^x=0\\
+            \bar{x}_{1|k-1} & \text{otherwise, } \Sigma_0^x=\Sigma_{1\mid k-1}^x
+        \end{cases}
+        }
+    \end{align*}
+\end{highlightbox}
+
+\begin{whitebox}{\textbf{STABILITY}}
+    \scriptsize 
+    Show stability by checking
+    \begin{equation}
+         \mathbb{E}(J^\ast(\tilde{x}(k+1)|\tilde{x}(k))-J^\ast(\tilde{x}(k))\leq -l(x(k),\pi(\tilde{x}(k)))+C
+     \end{equation}
+
+    where $\tilde{x}=(x(k),\bar{x}_{1|k-1}, \Sigma_{1|k-1}^x)$ is an extended state as there is not necessarily a feedback (case 2). To compute the expectation value, we need to consider both case 1 and case 2, multiplied with their probability of occurring. Case 2 is easy to handle (open-loop). Case 1 ensure a feasible solution, but this solution is \textit{not necessary leading to lower cost}. A possible remedy is to switch to case 1 only if it is feasible \textit{and} it lowers the cost. In this case, case 2 is even more used and lead to less feedback (so possibly more constraint violations).
+\end{whitebox}
+
+\begin{whitebox}{\textbf{CHANCE CONSTRAINT SATISFACTION}}
+    \scriptsize 
+    Previously, constraint satisfaction followed from recursive feasibility. However, this doesnt't hold for the switching controller above. If we assume convex unimodal noise, we can use probabilistic reachable set
+\end{whitebox}
+
+\blue{Probabalistic Reachable Set (PRS)}
+\begin{whitebox}{}
+    $\F_i^p$ is i-step PRS of probability level $p$ for the process $\{d(k)\}$ initialized at $d(0)$ if 
+    \begin{align*}
+        \mathrm{Pr}\{ d(i)\in\F_i^p \mid d(0) \} \geq p
+    \end{align*}
+    where  $x(k)=\bar{x}_{0|k}+d(k)$.
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize 
+    \begin{itemize}
+        \itemCon \textbf{No direct guarantees on closed-loop constraint satisfaction}
+        \itemCon Can be conservative! 
+    \end{itemize}
+\end{whitebox}

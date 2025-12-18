@@ -1,0 +1,81 @@
+\section{NONLINEAR TUBE-MPC}
+
+\begin{whitebox}{\textbf{ASSUMPTIONS}}
+    \footnotesize 
+    \begin{itemize}[leftmargin=1em]
+        \item RPI set $\Omega$ from incremental Lyapunov func $V_\delta$
+        \item Consider nominal system but use tightened constraints on the nominal variables
+        \item Terminal set: $\forall x\in\X_f$ we have \textbf{positive invariance, constraint satisfaction, local Lyapunov function}
+        \item Positive definite, bounded cost 
+        \begin{itemize}[leftmargin=1em]
+            \item $l(x,u) \geq \alpha_l(\|x\|), \quad \forall x\in\X, u\in\U, \alpha_l \in \K_\infty$
+            \item $0\in \mathrm{int}(\X_f)$ and $l_f(x) \leq \alpha_f(\|x\|), \forall x \in \X_f, \alpha_f \in \K_\infty$
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ROBUST STABILITY AND INVARIANCE}}
+    \footnotesize 
+    Let assumptions above hold, problem feasible at $k=0$ for $x(0)$ \\
+    \textbf{Then:}
+    \begin{itemize}[leftmargin=1em]
+        \item Nonlinear tube-MPC recursively feasible and constraints on $x$ and $u$ satisfied $\forall k\geq0$ 
+        for closed-loop system $f(x(k), \mu_{\mathrm{tube}}(x(k)))+w(k)$
+        \item Closed-loop converges to RPI set $\Omega_x = \{ x \mid (x,0)\in\Omega\}$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ALGORITHM}}
+    \footnotesize 
+    \textbf{-- Offline --}
+    \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+        \item Design stabilizing feedback $\kappa$ with RPI set $\Omega$ \\
+        (\emph{e.g.} using incremental stability, linearization and LMIs) (this is the difficult part, so may use e.g. overapproximation)
+        \item Compute tightened constraints $\bar{\mathcal{Z}}$
+        \item Design terminal cost $l_f$ and terminal set $\X_f$ for nominal system
+    \end{enumerate}
+    \textbf{-- Online --}
+    \begin{enumerate}[leftmargin=1.75em, label=\textbf{(\arabic*)}]
+        \item Measure / estimate state $x$
+        \item Solve tube-MPC problem
+        \item Apply $u=\kappa(x,z_0^\star(x), v_0^\star(x))$
+    \end{enumerate}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SUMMARY}}
+    \footnotesize
+
+    \begin{itemize}
+        \item Compensate for noise in nominal prediction using stabilizing feedback $\kappa$
+        \item Methods used: incremental stability and tube formulation
+        \itemPro Specify robustness using disturbance bound $\W$
+        \itemPro Guaranteed stability and safety properties 
+        \itemPro Feasible set invariant -- we know exactly when controller will work
+        \itemCon Offline design challenging -- computing $\Omega, \kappa$ for general nonlinear systems can be difficult 
+        \itemCon Often conservative 
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{NONLINEAR TUBE-MPC}}
+    \resizebox{\linewidth}{!}{
+            \includegraphics[
+            page = {39},
+            trim = {25mm, 5mm, 35mm, 10mm},
+            clip
+            ]{media/03_robustNMPC.pdf}
+        }
+    \begin{highlightbox}{}
+        \begin{align*}
+            \min_{V, z_0} \quad & \textstyle\sum_{i=0}^{N-1} l(z_i, v_i) + l_f(z_N)\\
+            \mathrm{s.t.} \quad &z_{i+1} = Az_i + Bv_i \\
+            &{\color{color2}(z_i, v_i) \in \bar{\mathcal{Z}}},\\
+            &z_N \in \X_f, \\
+            &{\color{color2}(x,z_0) \in \Omega}
+        \end{align*}
+    \end{highlightbox}
+        \begin{itemize}[leftmargin=1em]
+            \item \textbf{Tightened nominal constraints} $\bar{\mathcal{Z}} \subseteq \mathcal{Z}$
+            \item \textbf{Initial constraint:} $(x,z_0) \in \Omega$
+            \item \textbf{Control law:} $\mu_{\mathrm{tube}}(x) = \kappa(x, z_0^\star(x), v_0^\star(x))$
+        \end{itemize}
+\end{whitebox}

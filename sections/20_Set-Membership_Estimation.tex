@@ -1,0 +1,110 @@
+\section{SET-MEMBERSHIP ESTIMATION}
+
+{\footnotesize
+    \begin{itemize}
+        \item Relax contraints with better knowledge of the system (obtained with set-membership estimation)
+        \item "Data-driven uncertainty description": Assume \underline{\textbf{bound}} on $w$ and model params and successively compute \underline{\textbf{all}} values of $\theta$ that are consistent with observations $y_i$ under this assumption
+    \end{itemize}
+
+
+}
+
+\begin{whitebox}{\textbf{ASSUMPTIONS}}
+    \footnotesize
+    \begin{itemize}
+        \item Robust bound on disturbance value: $w\in\W=\{H_w w\leq h_w\}$)
+        \item prior (robust) bound on parameter value $\theta\in\Omega_0$
+        \item Model:
+        \begin{align*}
+            y = \theta^\top x + w
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ALGORITHM}}
+    \footnotesize
+    \begin{enumerate}[leftmargin=3em]
+
+        \item[0.] Set $i=1$
+        \item[1. ] Observe $y_i = \theta x_i + w_i$ at location $x_i$
+        \item[2. ] Compute set of all $\theta$ that could give rise to $y_i$: \textbf{non-falsified set} $\Delta_i$
+        \item[3. ] Compute intersection $\Omega_i=\Omega_{i-1}\cap\Delta_i$ 
+        \item[4. ] $i=i+1$, GOTO 1.    
+    \end{enumerate}
+\end{whitebox}
+
+\blue{Non-Falsified Parameter Set}
+\begin{whitebox}{}
+    \footnotesize
+    Given measurement $(x_i,y_i)$ the non-falsified parameter set given as 
+    \begin{align*}
+        \Delta_i &= \{\theta \mid y_i - \theta x_i \in \W \} = \{ \theta \mid -H_w \theta x_i \leq h_w - H_w y_i \} \\
+        &= \{ \theta \mid \underbrace{-(x_i^\top \otimes H_w)}_{H_{\Delta_i}} \mathrm{vec}(\theta) \leq \underbrace{h_w - H_w y_i}_{h_{\Delta_i}} \}
+    \end{align*}
+    \begin{itemize}
+        \item Polytopic set
+        \item $\mathrm{vec}(AXB) = (B^\top \otimes A)\mathrm{vec}(X)$
+        \item $y=\theta x+w, \theta\in \R^{n_y\times n_x}$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{PARAMETER UPDATE}}
+    \footnotesize 
+    \begin{equation*}
+        \Omega_i=\left\{ \theta| \begin{bmatrix}H_{\theta_{i-1}}\\
+        H_{\Delta_i}\end{bmatrix}\text{vec}(\theta)\leq\begin{bmatrix}
+            h_{\theta_{i-1}}\\
+            h_{\Delta_i}
+        \end{bmatrix}\right\}
+    \end{equation*}
+    where $\Omega_{i-1}=\{\theta| H_{\theta_{i-1}}\text{vec}(\theta) \leq h_{\theta_{i-1}}\}$. Given polytopic set $\Omega_0$ and $\W$, the sets $\Omega_i$ are \textbf{convex polytopes} when constructed following the algorithm above. Furthermore, $\Omega_{i+1}\subseteq \Omega_i$.
+\end{whitebox}
+
+\begin{whitebox}{\textbf{CONSTRAINT REDUCTION}}
+    \footnotesize
+    Each intersection adds $q_w$ constraints. Many of these may be \underline{\textbf{redundant}}
+    \begin{itemize}
+        \item Can be checked with linear program (LP)
+        \item Constraint removal can be expensive since LP must be solved
+        \item Exact parameter set may still require infinite number of constraints
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{FIXED SHAPE PARAMETER SET}}
+    \footnotesize
+    \begin{itemize}
+        \item Set-membership estimation requires bounded uncertainties
+        \begin{itemize}
+            \item Unbounded uncertainties can make intersection operation yield an empty set
+            \item Strongly affected by outliers
+        \end{itemize}
+        \item Reduce computational complexity by fixing the shape of parameter sets $\Omega_i$
+        \begin{align*}
+            \Omega_i := \{\theta | H_\theta \mathrm{vec}(\theta) \leq h_{\theta_i}\}=\Omega_{i-1}\cup\Delta_i
+        \end{align*}
+        and only adjust $h_i$ in each step 
+        \begin{enumerate}
+            \item Compute non-falsified set $\Delta_i$ as before
+            \item Find \emph{minimum} $\Omega_i$ s.t $\Omega_i \supseteq  \Omega_{i-1} \cap \Delta_i$ while ensuring $\Omega_i \subseteq \Omega_{i-1}$
+        \end{enumerate}
+        Can be formulated as linear program
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{POINT ESTIMATION}}
+    \footnotesize
+    To use the model for prediction, we need point estimate $\hat{\theta}$
+    \begin{itemize}[leftmargin=1.5em]
+        \item \textbf{Center of Polytope} ensures $\hat{\theta}_i \in \Omega_i$
+        \begin{itemize}[leftmargin=1.5em]
+            \item Chebyshev center
+            \item Analytic center
+        \end{itemize}
+        \item \textbf{Projection of arbitrary point estimate} onto $\Omega_i$
+        \begin{itemize}[leftmargin=1.5em]
+            \item Bayesian Linear Regression
+            \item Kalman Filters
+            \item Least Mean Squares Filter
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}

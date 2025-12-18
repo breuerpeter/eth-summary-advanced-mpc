@@ -1,0 +1,26 @@
+\section{STOCHASTIC MPC PROBLEM}
+
+\begin{whitebox}{\textbf{STOCHASTIC PROBLEM SETTING}}
+    \footnotesize
+    \begin{itemize}
+        \item RHC control of stochastic systems
+        \item Consider system
+        \begin{align*}
+            &x(k+1)= f(x(k), u(k)) + w(k),\\
+            \quad &\mathrm{Pr}\{ x(k)\in\X \} \geq p \\
+            \quad &\mathrm{Pr}\{ u(k)\in\U \} \geq p \\
+            \quad & w(k)\sim \mathcal{Q}^w \text{(i.i.d)}
+        \end{align*}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{DESIGN GOALS}}
+    \footnotesize
+    Design control law $\pi(x(k))$ s.t. system
+    \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+        \item Satisfies constraints with given probability
+        \item Is `stable': converges to origin in suitable sense
+        \item Optimizes \emph{expected} ``performance''
+        \item Maximizes set $\{x(0) | \text{conditions (1)-(3) met}\}$
+    \end{enumerate}
+\end{whitebox}

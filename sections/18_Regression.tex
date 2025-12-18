@@ -1,0 +1,197 @@
+\section{REGRESSION}
+
+\blue{Regression}
+\begin{whitebox}{}
+    \footnotesize 
+    Method that aims to predict the real-valued label $f(x_i)$ from observed noisy examples $(x_i, y_i=f(x_i)+w)$, where $w$ is measurement noise.
+\end{whitebox}
+
+\blue{Parametric Models}
+\begin{whitebox}{}
+    \footnotesize 
+     A model consisting of a function $f$ that is parameterized by a finite set of parameters $\theta$. Given a parameter estimate $\hat{\theta}$, future predictions are
+    \begin{equation*}
+        \hat{y}=\hat{f}(x)=f(x;\hat{\theta})
+    \end{equation*}
+\end{whitebox}
+
+\blue{Prior}
+\begin{whitebox}{}
+    \footnotesize 
+    The belief about a quantity before some (extra) evidence is taken into account.
+    \begin{align*}
+        p(\theta)
+    \end{align*}
+\end{whitebox}
+
+\blue{Likelihood}
+\begin{whitebox}{}
+    \footnotesize 
+    The probability density of the observation given the parameters.
+    \begin{align*}
+        p(y|X,\theta)
+    \end{align*}
+\end{whitebox}
+
+\blue{Posterior and Bayes Theorem}
+\begin{whitebox}{}
+    \footnotesize 
+    The \textit{posterior} probability is a type of conditional probability that results from updating the prior probability with information summarised by the likelihood via an application of Bayes' rule. Given likelihood and prior, we can compute the posterior distribution using Bayes theorem:
+    \begin{equation*}
+        p(\theta|X,y)=\frac{p(y|X,\theta)p(\theta)}{p(y|X)}
+    \end{equation*}
+\end{whitebox}
+
+\blue{Kernel Trick}
+\begin{whitebox}{}
+    \footnotesize 
+    Replacing the instances of an inner product with the kernel. It is valuable when it is more convenient to compute the kernel instead of the feature vector inner product.
+\end{whitebox}
+
+\begin{whitebox}{\textbf{BLR WITH LINEAR FEATURES}}
+    \footnotesize
+    \begin{itemize}
+        \item Model
+        \begin{align*}
+            f(x)&=x^\top\theta\\
+            y&=f(x)+w
+        \end{align*}
+        \begin{itemize}
+            \item Input/feature vector $x$
+            \item Weights vector $\theta$
+        \end{itemize}
+        \item Assumptions
+        \begin{itemize}
+            \item $w\sim\mathcal{N}(0,\sigma_n^2)$ i.i.d.
+            \item Gaussian prior: $\theta\sim\mathcal{N}(0,\Sigma_p)$
+        \end{itemize}
+        \item Likelihood $p(y|X,\theta)$ is expressed by the (exponential) likelihood function; searching for the maximum of the likelihood function (or log-likelihood function) gives the set of parameters $\theta$ that can explain the data best
+        \item Posterior follows a normal distribution with mean $\hat{\theta}$ and variance $A^{-1}$ that we can use to describe the unknown function (\textbf{Maximum a Posteriori estimate}):
+        \begin{equation*}
+            \hat{\theta}=\frac{1}{\sigma_n^2}A^{-1}Xy,\quad A=\frac{1}{\sigma_n^2}XX^\top+\Sigma_p^{-1}
+        \end{equation*}
+        \begin{itemize}
+            \item In addition, the update for the posterior can be done in a recursive fashion, so that we do not need to store all values $(x_i,y_i)$
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{BLR WITH NONLINEAR FEATURES}}
+    \footnotesize
+    \begin{itemize}
+        \item Use nonlinear feature vector $\Phi$ to describe nonlinear function
+        \begin{align*}
+            f(x)&=\Phi(x)^\top\theta\\
+            y &=f(x)+w
+        \end{align*}
+         with $\Phi$ containing a nonlinear basis
+         \item Posterior distribution includes the term $\Phi(x_\ast)^\top \Sigma_p \Phi(x_\ast)$
+         \begin{itemize}
+            \item To reduce the number of oprations used to evaluate this expression, we define the \textbf{kernel} or covariance function
+            \begin{equation*}
+                k(x,x')=\Phi(x)^\top \Sigma_p \Phi(x')
+            \end{equation*}
+            to allow using the kernel trick
+            \item Prediction becomes
+            \begin{align*}
+                &\hat{f}_\ast = \Phi(x_\ast)^\top\hat{\theta}\\
+                &\mathrm{Var}( \hat{f}_\ast)=\Phi(x_\ast)^\top A^{-1}\Phi(x_\ast)
+            \end{align*}
+         \end{itemize}
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{GAUSSIAN PROCESSES}}
+
+
+\blue{Gaussian Process}
+    \begin{whitebox}{}
+        \footnotesize 
+        \begin{itemize}
+            \item Collection of random variables, any finite number of which have a joint Gaussian distribution
+            \item Defined by mean $m(x)$ and covariance function $k(x,x')$
+            \begin{equation*}
+               f(x)\sim \mathrm{GP}(m(x),k(x,x'))
+            \end{equation*}
+            \begin{itemize}
+                \item $m(x)=\mathbb{E}(f(x))$, assume $m(x)=0$
+                \item $k(x,x')=\mathbb{E}((f(x)-m(x))\cdot(f(x')-m(x')))$
+            \end{itemize}
+            \item Covariance function expressed as kernel or freely chosen
+            \begin{itemize}
+                \item Positive definite
+                \item Describes the correlation between 2 outputs (based on the input)
+            \end{itemize}
+        \end{itemize}
+    \end{whitebox}
+
+    \blue{Squared Exponential Kernel}
+    \begin{whitebox}{}
+        \footnotesize 
+        Widely used covariance function
+
+        \begin{equation*}
+            \text{cov}(f(x),f(x')) = k(x,x') = \lambda \exp\left(-\frac{1}{2}\frac{|x-x'|^2}{\sigma^2}\right)
+        \end{equation*}
+        where $\lambda$ and $\sigma$ are hyperparameters. 
+    \end{whitebox}
+
+    \blue{Gaussian Conditioning}
+    \begin{whitebox}{}
+        \footnotesize 
+        For two jointly Gaussian random vectors $x,y$, knowledge of one of them increases the knowledge of the other
+        \begin{equation*}
+            \begin{bmatrix}x\\y\end{bmatrix}\sim \mathcal{N}\left(\begin{bmatrix}\mu_x\\\mu_y\end{bmatrix}, \begin{bmatrix}A &C\\C^\top&B\end{bmatrix}\right)
+        \end{equation*}
+        The conditional distribution is given by
+        \begin{equation*}
+            p(x|y)\sim \mathcal{N}(\mu_x+CB^{-1}(y-\mu_y), A-CB^{-1}C^\top)
+        \end{equation*}
+    \end{whitebox}
+
+    \begin{whitebox}{\textbf{PREDICTIONS WITH NOISE-FREE OBSERVATIONS}}
+        \footnotesize
+        \begin{itemize}
+            \item Noise-free measurement $\mathcal{D}=\{(x_i,f_i)\mid i=1,...,N\}$
+            \item Covariance function between two measurements is given by $\mathrm{Cov}(f_i,f_j)=k(x_i,x_j)$
+            \item Sampled kernel for whole set of measurements $\mathcal{D}$
+            \begin{equation*}
+                K(X,X)=
+                \begin{bmatrix}
+                    k(x_1,x_1)  &   k(x_1,x_2)  &   \cdots & k(x_1,x_N) \\
+                    k(x_2,x_1)  &   k(x_2,x_2)  &   \cdots & k(x_2,x_N) \\
+                    \vdots      &   \vdots      &   \ddots & \vdots     \\
+                    k(x_N,x_1)  &   k(x_N,x_2)  &   \cdots & k(x_N,x_N) \\
+                \end{bmatrix}
+            \end{equation*}
+            \item Estimate for some test points $X_\ast$ with unknown output $f_\ast$ using the posterior distribution, which is based on the prior distribution over the observations:
+            \begin{align*}
+                p(f_\ast|X_\ast,X,f)\sim\mathcal{N}(&K(X_\ast,X)K(X,X)^{-1}f,\\
+                &K(X_\ast,X_\ast)-K(X_\ast,X)K(X,X)^{-1}K(X,X_\ast))
+            \end{align*}
+            \begin{equation*}
+                \begin{bmatrix}f\\f_\ast\end{bmatrix}\sim \mathcal{N}\left(0, \begin{bmatrix}K(X,X) &K(X,X_\ast)\\K(X_\ast,X)&K(X_\ast,X_\ast)\end{bmatrix}\right)
+            \end{equation*}
+        \end{itemize}
+    \end{whitebox}
+
+    \begin{whitebox}{\textbf{PREDICTIONS WITH NOISY OBSERVATIONS}}
+        \footnotesize
+        \begin{itemize}
+            \item Measured values $y=f(x)+w$ include noise
+            \item Joint distribution
+            \begin{equation*}
+                \begin{bmatrix}
+                    y\\
+                    f_\ast
+                \end{bmatrix}\sim \mathcal{N}\left(0,
+                \begin{bmatrix}
+                    K(X,X) +\sigma_n^2\mathbb{I}&K(X,X_\ast)\\K(X_\ast,X)&K(X_\ast,X_\ast)
+                \end{bmatrix}\right)
+            \end{equation*}
+            \item Posterior distribution computed in a similar fashion to noise-free observations
+        \end{itemize}
+    \end{whitebox}
+\end{whitebox}
+
+

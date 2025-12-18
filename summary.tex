@@ -1,0 +1,70 @@
+\documentclass[tikz, tcolorbox]{summary}
+%=================================================================
+\title{MPC_Summary}
+\headtitle{AMPC -- SUMMARY}
+\author{PETER BREUER}
+
+\usepackage[cmbright]{sfmath}
+
+% custom commands 
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\KL}{\mathcal{KL}}
+
+\begin{document}
+
+	% restart page counter
+	\setcounter{page}{1}
+	% reactivate header and footer
+	\pagestyle{plain}
+
+	\begin{multicols*}{3}
+		\LARGE \textbf{\colorbox{black}{\textcolor{white}{ADVANCED MPC}}} \\
+		\normalsize 
+        \textbf{\colorbox{color2}{\textcolor{white}{\href{mailto:pbreuer@ethz.ch}{PBREUER}}}}
+        \blue{Rev: \today}
+        \normalsize
+
+        \input{sections/01_Nominal_MPC_Theory}
+        \input{sections/02_Nominal_MPC_Robustness}
+        \input{sections/03_Linear_Robust_MPC}
+        \input{sections/04_Constraint-Tightening_Linear_MPC}
+        \input{sections/05_Linear_Tube-MPC}
+        \input{sections/06_Incremental_Stability}
+        \input{sections/07_Nonlinear_Tube-MPC}
+        \input{sections/08_Tube-MPC_Offline_Calculations}
+        \input{sections/09_Tube-MPC_Avoiding_Large_Disturbances}
+        \input{sections/10_Homothetic_Tube-MPC}
+        \input{sections/11_Linear_Stochastic_Optimal_Control}
+        \input{sections/12_Stochastic_MPC_Problem}
+        \input{sections/13_Stochastic_MPC_Stability}
+        \input{sections/14_Stochastic_Constraint-Tightening_Linear_MPC}
+        \input{sections/15_Open-Loop_Stochastic_Linear_MPC}
+        \input{sections/16_Recovery_Initialization}
+        \input{sections/17_Indirect_Feedback}
+        \input{sections/18_Regression}
+        \input{sections/19_Robust_Learning-Based_MPC}
+        \input{sections/20_Set-Membership_Estimation}
+        \input{sections/21_Set-Membership-Based_Robust_Adaptive_MPC_}
+        \input{sections/22_Stochastic_Learning-Based_MPC}
+        \input{sections/23_Bayesian_Optimization}
+        \input{sections/24_Model_Predictive_Contouring_Control}
+        \input{sections/25_Safety_Filter_Problem}
+        \input{sections/26_Invariance-Based_Safety_Filter}
+        \input{sections/27_Robust_Invariance-Based_Safety_Filter}
+        \input{sections/28_Model_Predictive_Safety_Filter}
+        \input{sections/29_Robust_Model_Predictive_Safety_Filter}
+        \input{sections/30_Successive_Safety_Filter_Improvements}
+
+        %\vfill\null
+        %\columnbreak
+        
+	\end{multicols*}
+	\clearpage
+
+\end{document}

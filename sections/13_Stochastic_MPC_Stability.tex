@@ -1,0 +1,104 @@
+\section{STOCHASTIC MPC STABILITY}
+
+\begin{whitebox}{\textbf{BLA}}
+    \begin{itemize}
+        \item
+    \end{itemize}
+\end{whitebox}
+
+
+
+\begin{whitebox}{\textbf{STOCHASTIC STABILITY}}
+    \blue{(Asymptotic) Mean-Square Stability}
+    \begin{whitebox}{}
+        \footnotesize
+        An equilibrium point $\bar{x}=0$ is \textbf{mean-square stable} if $\forall \epsilon > 0\ \exists\ \delta(\epsilon)$ s.t.
+        \begin{align*}
+            \|x(0)\| < \delta(\epsilon) \Rightarrow \mathbb{E}(\|x(k)\|) < \epsilon,\ \forall k \geq 0
+        \end{align*}
+        $\bar{x}=0$ is \textbf{asymptotically} mean-square stable if additionally
+        \begin{align*}
+            \lim_{k\to\infty}\mathbb{E}(\|x(k)\|) =0
+        \end{align*}
+        \faWarning\ Not applicable for persistent additive noise, but only additive noise
+    \end{whitebox}
+
+    \blue{Theorem}
+    \begin{whitebox}{}
+        \footnotesize
+        If $\exists V(x)\geq 0$ and positive constants $c_1,c_2,c_3$ s.t.
+        \begin{align*}
+            c_0||x||^2\leq V(x)&\leq c_1||x||^2\\
+            \mathbb{E}(V(x(k+1))|x(k))-V(x(k))&\leq -c_2 ||x(k)||^2
+        \end{align*}
+    \end{whitebox}
+
+    \blue{Law of Iterated Expectation}
+    \begin{whitebox}{}
+        \footnotesize
+         If looking at the whole sequence, i.e., for all random variables $w(0), w(1),...$ the \textit{law of iterated expectation} can be used to compute $\mathbb{E}(V(x(k))|x(0))$:
+         \begin{equation*}
+             \mathbb{E}_{x,y}(f(x,y))=\mathbb{E}_y(\mathbb{E}_x(f(x,y)|y))
+         \end{equation*}
+    \end{whitebox}
+
+    \blue{Asymptotic Average Performance}
+    \begin{whitebox}{}
+        \footnotesize
+        \begin{align*}
+            l_{\mathrm{avg}} = \lim_{\bar{N}\to\infty} \frac{1}{\bar{N}} \textstyle\sum_{k=0}^{\bar{N}-1} \mathbb{E}\{ l(x(k),\pi(k)) \} \leq C
+        \end{align*}
+        Use to determine a constant $C$ in the Lyapunov-like decrease
+        \begin{align*}
+            \mathbb{E}\{V(x(k+1))\mid x(k)\} - V(x(k)) \leq -l(x(k),\pi(x(k))) \ {\color{color2} + C}
+        \end{align*}
+        \begin{itemize}
+            \item Good stability criterion for systems with additive noise
+            \item Like ISS: not just decrease but let go to constant
+            \item E.g. for LQR with $u=Kx$, $C=\mathrm{tr}(P\Sigma_w)$, so $C$ is depends on the size of the disturbance and is directly linked to the asymptotic average performance as an upper bound
+        \end{itemize}        
+    \end{whitebox}
+
+    \begin{whitebox}{\textbf{STOCHASTIC COST DECREASE}}
+        \footnotesize
+        \begin{itemize}
+            \item Stochastic MPC Lyapunov decrease 
+            \begin{align*}
+                {\color{color2}\mathbb{E}\{} l_f(f(x_N^\star,\pi_f,w)) {\color{color2}\}}
+                - {\color{color2}\mathbb{E}\{} l_f(x_N^\star) {\color{color2}\}}
+                + {\color{color2}\mathbb{E}\{} l(x_N^\star, \pi_f) {\color{color2}\}}
+                -l(x(k,u_0^\star))
+            \end{align*}
+            \item The assumption
+            \begin{align*}
+                {\color{color2}\mathbb{E}\{} l_f(f(x_N^\star,\pi_f,w)) {\color{color2}\}}
+                - {\color{color2}\mathbb{E}\{} l_f(x_N^\star) {\color{color2}\}}
+                \leq {\color{color2}\mathbb{E}\{} l(x_N^\star, \pi_f) {\color{color2}\} + C}
+            \end{align*}
+            implies 
+            \begin{align*}
+                {\color{color2}\mathbb{E}\{} J^\star(x^+ | x) {\color{color2}\}}
+                - J^\star(x)
+                \leq -l(x, u_0^\star) \ {\color{color2}+ C}
+            \end{align*}
+            $\implies$ Decay by stage cost plus constant term
+        \end{itemize}
+    \end{whitebox}
+
+    \begin{whitebox}{\textbf{QUADRATIC COST DECREASE (TO MAKE TRACTABLE)}}
+        \footnotesize 
+        Unconstrained linear quad MPC has better (or equal) performance as tube controller K
+        when choosing corresponding terminal cost $P=A_K^\top P A_K + Q + K^\top R K$
+        \begin{align*}
+            \lim_{\bar{N}\to\infty} \frac{1}{\bar{N}} 
+            \textstyle\sum_{k=0}^{\bar{N}-1} 
+            \mathbb{E}\{ l(x(k),u(k)) \mid x(0) \} 
+            \leq {\color{color2}\mathrm{tr}\{P\Sigma_w\}}
+        \end{align*}
+    \end{whitebox}
+
+    \begin{whitebox}{\textbf{CHANCE CONSTRAINTS AND FEASIBILITY ISSUES}}
+        \footnotesize 
+        Under general stochastic disturbances (potentially unbounded) don't allow recursive feasibility guarantees  as they can drive the initial state $x_0=x(k)$ into the infeasible region, making the (global, i.e. over all time steps) chance constraint infeasible. To ensure feasibility, the stochastic disturbance can be assumed to have a maximum size (see next section)
+    \end{whitebox}    
+\end{whitebox}

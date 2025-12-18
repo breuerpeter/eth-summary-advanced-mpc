@@ -1,0 +1,127 @@
+\section{INCREMENTAL STABILITY}
+
+\begin{yellowbox}{\textbf{NOMENCLATURE}}
+    \begin{tabularx}{\columnwidth}{>{\RaggedRight}m{2.0cm}>{\RaggedRight}m{5.5cm}}
+        $z$ & Nominal state\\
+        \addlinespace[2pt]
+        $v$ & Nominal control input\\
+        \addlinespace[2pt]
+        $x(k)$ & State\\
+
+    \end{tabularx}
+\end{yellowbox}
+
+\begin{whitebox}{\textbf{NONLINEAR ERROR DYNAMICS}}
+    \footnotesize
+    \begin{itemize}
+        \item For nonlinear systems, we can no longer treat the disturbance propagation independent from $x$ and $u$
+        \item Consider the system
+        \begin{align*}
+            x(k+1) = f(x(k), u(k)) + w(k),\ (x, u) \in \mathcal{Z} \subseteq \X \times \U,\ w \in\W
+        \end{align*}
+        \item Goal: extend linear tube-MPC to nonlinear setting $\implies$ use nominal system $(z,v)$, and try to find RPI set $\E$ for the error
+        \item Error dynamics depend on nominal state and input
+        \begin{itemize}
+            \item Exact disturbance propagation difficult for nonlinear systems
+        \end{itemize}
+    \end{itemize}
+    \begin{align*}
+        e_{i+1} &= f(z_i + e_i, \kappa(z_i + e_i, z_i, v_i)) - f(z_I, v_i) + w \\
+        &=: g(e_i, z_i, v_i) + w_i \neq g(e_i) + w_i
+    \end{align*}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{INCREMENTAL ISS AND STABILITY}}
+    \blue{Incremental Asymptotic Stability} 
+    \begin{whitebox}{}
+        \footnotesize
+        \begin{itemize}
+            \item  Describes stability of trajectories and not of a single point
+            \item \textbf{Intuition} not thinking about whether some point stable instead about trajectories converging to each other
+            \item \textbf{Difference between 2 dynamics should be bounded by $\KL$ function} (first line):
+            \begin{align*}
+                \| x(k) - z(k) \| &\leq \beta(\|x_0-z_0\|, k), \quad \beta \in \KL \\
+                z(k+1) &= f(z(k), u(k)), \quad z(0) = z_0 \\
+                x(k+1) &= f(x(k), u(k)), \quad x(0) = x_0
+            \end{align*}
+        \end{itemize}
+    \end{whitebox}
+
+    \blue{Incremental Lyapunov Function}
+    \begin{whitebox}{}
+        \footnotesize
+        $V_\delta(x,z)$ is an incremental Lyapunov function (with exponential decay) if
+        \begin{align*}
+            \alpha_1(\|x-z\|) \leq V_\delta(x,z) &\leq \alpha_2(\|x-z\|), \quad \alpha_{\{1,2\}} \in \K_\infty \\
+            V_\delta(f(x,u),f(z,u)) &\leq \rho V_\delta(x,z), \quad \rho \in [0,1)
+        \end{align*}
+    \end{whitebox}
+
+    \blue{Incremental Stabilizability} 
+    \begin{whitebox}{}
+        \footnotesize
+        $\exists$ stabilizing feedback $\kappa$ s.t.
+        \begin{align*}
+            V_\delta(f(x,\kappa(x,z,v)), f(z,v)) \leq \rho V_\delta(x,z), \quad \rho \in [0,1)
+        \end{align*}
+    \end{whitebox}
+    \blue{Incremental ISS} 
+    \begin{whitebox}{}
+        \footnotesize
+        \vspace{-1em}
+        \begin{align*}
+            V_\delta(f(x,\kappa(x,z,v)){\color{color2}+w}, f(z,v)) &\leq \rho V_\delta(x,z) {\color{color2}+ \alpha_w(\|w\|)}, \\
+            \quad \rho \in [0,1), \quad &\alpha_w \in \K
+        \end{align*}
+
+        \textbf{Intuition:} true uncertain system stays close to nominal system if $w$ bounded and feedback $x$ applied
+    \end{whitebox}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{DESIGN OF INCREMENTAL LYAPUNOV FUNCTION}}
+    {\footnotesize
+    \begin{itemize}
+        \item Simplest: quadratic incremental Lyapunov function with linear feedback 
+        \item Define differential dynamics/linearization
+        \item Gradient theorem 
+        $\Rightarrow$ $\delta$-ISS condition 
+        \item Matrices $M,K$ can be designed using LMIs
+    \end{itemize}
+    }
+    \resizebox{\linewidth}{!}{
+            \includegraphics[
+            page = {34},
+            trim = {10mm, 5mm, 10mm, 10mm},
+            clip
+            ]{media/03_robustNMPC.pdf}
+        }
+\end{whitebox}
+    
+\begin{whitebox}{\textbf{RPI SET FOR NONLINEAR TUBE-MPC}}
+    \footnotesize
+    \begin{itemize}
+        \item The notion of incremental stability allows computing RPI set $\E(=\Omega)$
+        \item \textbf{i-ISS} true uncertain system $\approx$ nominal system if $w$ bounded and feedback $\kappa$ applied \\
+        \item Given a Lyapunov function $V_\delta$ $\leadsto$, use sublevel set (level $\delta$) as RPI set:
+        \begin{align*}
+            {\color{color2}\Omega} := \{ (x,z) \mid V_\delta(x,z) \leq \delta \}
+        \end{align*}
+        \begin{itemize}
+            \item Sublevel sets of Lyapunov function are invariant $\implies$ need to choose level s.t. RPI
+        \end{itemize}
+        \item Choosing the right level $\delta$:
+        \begin{itemize}
+            \item \textbf{RPI Condition}
+            \begin{align*}
+                (f(x,\kappa(x,z,v)+w), f(z,v)) \in {\color{color2}\Omega}, \quad \forall w \in \W, (x,z)\in\Omega
+            \end{align*}
+            \item \textbf{i-ISS Condition} with $x^+ = f(x,\kappa(x,z,v))+w, z^+ = f(z,v)$
+            \begin{align*}
+                V_\delta(x^+, z^+) \leq \rho V_\delta(x,z) + \alpha_w(\|w\|) \leq {\color{color2}\rho\delta + \bar{w}\overset{!}{\leq} \delta} \\
+                \Rightarrow {\color{color2} \delta = \textstyle\frac{\bar{w}}{1-\rho}} \quad \text{(for equality)}
+            \end{align*}
+            where $\bar{w} := \max_{w\in\W} \alpha_w(\|w\|)$ is a constant bound for disturbance
+        \end{itemize}
+    \end{itemize}
+\end{whitebox}
+

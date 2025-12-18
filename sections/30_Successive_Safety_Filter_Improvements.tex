@@ -1,0 +1,18 @@
+\section{SUCCESSIVE SAFETY FILTER IMPROVEMENTS}
+
+\begin{whitebox}{\textbf{IMPROVEMENT OF TERMINAL SAFE SET}}
+    \begin{itemize}
+        \item Larger terminal set is desirable as it leads to a larger implicit safe set
+        \item Way to enlarge: include states $z^*$ from which a backup solution was computed with the safety filter
+        \begin{itemize}
+            \item If these states (originally not in terminal set) can be reached from initial states other than the $z^*$, we know that original terminal set can be reached from this state
+        \end{itemize}
+        \item If model predictive safety filter is convex and $\bar{\mathcal{X}}_f$ is a safe terminal set, then the resulting convex hull $\bar{\X}_f^k=\text{co}(z^\ast(k),\bar{\X}_f)$ is also a safe terminal set
+    \end{itemize}
+\end{whitebox}
+    
+\begin{whitebox}{\textbf{IMPROVEMENT OF MODEL AND UNCERTAINTY BOUNDS}}
+    \begin{itemize}
+        \item Tighten model and uncertainty bounds using learning-based MPC method using data collected online or from repetitive experiences
+    \end{itemize}
+\end{whitebox}

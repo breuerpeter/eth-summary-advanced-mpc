@@ -1,0 +1,51 @@
+\section{MODEL PREDICTIVE CONTOURING CONTROL}
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Dynamic System with position states $X,Y$
+        \item Progress as additional state $\rho_i$
+        \item Increment as input $\nu_i$
+        \begin{align*}
+            \rho_{i+1} = \rho_i + \nu_i
+        \end{align*}
+        \item Goal: follow path accurately and quickly
+        \item Design cost function $l(x,u)$ which 
+        \begin{itemize}
+            \item Encourages progress 
+            \item Penalizes error
+        \end{itemize}
+        \item Additionally introduce constraints
+    \end{itemize}
+    \resizebox{0.7\linewidth}{!}{
+        \includegraphics[
+        page = {59},
+        trim = {83mm, 10mm, 8mm, 10mm},
+        clip
+        ]{media/12_BO-1.pdf}
+    }
+\end{whitebox}
+
+\begin{whitebox}{\textbf{OPTIMIzATION PROBLEM}}
+    \footnotesize
+    \begin{align*}
+        \min_{u,x} \ &\textstyle\sum_{i=1}^{N-1} q_{\mathrm{lag}}(e_i^l)^2 + q_{\mathrm{cont}}(e_i^c)^2 - q_{\mathrm{adv}}\nu_i \\
+        \mathrm{s.t.} \ &x_{i+1} = f(x_i,u_i), \quad x_i\in\X, u_i\in\U, \quad x_0=x(k)
+    \end{align*}
+    \begin{itemize}
+        \item Contouring and lag errors $e^c, e^l$ depend nonlinearly on state and reference path 
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{TUNING OBJECTIVE}}
+    \footnotesize
+    \begin{align*}
+        h(q) = T_{\mathrm{lap}}(q) + \lambda \Delta_{\mathrm{centerline}}(q)
+    \end{align*}
+    \begin{itemize}
+        \item $q=[q_{\mathrm{adv}}, q_{\mathrm{cont}}, q_{\mathrm{lag}}]$
+        \item $T_{\mathrm{lap}}$ is observed lap-time during flying lap
+        \item $\Delta_{\mathrm{centerline}}$ is average distance to centerline 
+        \item $\lambda$ is safety-performance trade-off parameter
+    \end{itemize}
+\end{whitebox}

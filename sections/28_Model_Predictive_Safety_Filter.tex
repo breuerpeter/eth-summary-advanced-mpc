@@ -1,0 +1,55 @@
+\section{MODEL PREDICTIVE/IMPLICIT SAFETY FILTER}
+
+\begin{whitebox}{\textbf{IDEA}}
+    \footnotesize
+    Verify if the safe terminal set can be reached from a specific state (by planning safe forward trajectory)
+    \begin{itemize}[leftmargin=1.5em]
+        \item existence of safety trajectory at time $k$ ensures safety at time $k+1$:
+        could follow safety trajectory if no new safety trajectory can be found 
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{COMBINED VERIFICATION AND SAFETY CONTROLLER}}
+    \footnotesize
+    \begin{itemize}
+        \item Try to have first input of $\{u_i\}$ as close to $u_L$ as possible
+    \end{itemize}
+    \begin{highlightbox}{}
+        \begin{align*}
+            \min \ &\|u_0 - u_L \| \\
+            \mathrm{s.t.} \ &x_{i+1} = f(x_i,u_i) \\
+            &x_i \in \X, \quad u_i\in\U \\
+            &x_N\in\X_f, \quad x_0 = x(k)
+        \end{align*}
+    \end{highlightbox}
+     \resizebox{\linewidth}{!}{
+        \includegraphics[
+        page = {10},
+        trim = {52mm, 40mm, 7mm, 12mm},
+        clip
+        ]{media/14a_safetyFilter2-1.pdf}
+    }
+\end{whitebox}
+
+\begin{whitebox}{\textbf{DISCUSSION}}
+    \footnotesize
+    \textbf{Invariance-based Safety Filter}
+    \begin{itemize}[leftmargin=1.5em]
+        \itemPro Scales to high-dimensional systems
+        \itemPro Cheap online verification of safety and computation of safety controller
+        \itemCon Conservative safe set
+    \end{itemize}
+    \textbf{Predictive Safety Filter}
+    \begin{itemize}[leftmargin=1.5em]
+        \itemPro Scales to high-dimensional systems
+        \itemPro Reduced conservatism wrt maximum control invariant set
+        \itemPro (Conceptually) easily extended to nonlinear systems
+        \itemCon Requires solution of an optimization problem
+    \end{itemize}
+    \textbf{Predictive Safety Filter:}
+    \begin{itemize}[leftmargin=1.5em]
+        \item If learning input \underline{\textbf{safe:}} (i.e. an input sequence starting with $u_L$ can be found) $u_0^\star = u_L(k)$
+        \item If learning input \underline{\textbf{not safe:}} $u_0^\star(k)=$ 'closest' safe input
+    \end{itemize}
+    Ensures recursive feasibility: if next learned input $u_L$ does not achieve constraint satisfaction (i.e. is not "safe"), use the input sequence of the MPC SF at the previous time step as a backup plan
+\end{whitebox}

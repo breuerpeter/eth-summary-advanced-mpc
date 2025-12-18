@@ -1,0 +1,132 @@
+\section{BAYESIAN OPTIMIZATION}
+
+\begin{whitebox}{\textbf{BLA}}
+    \footnotesize
+    \begin{itemize}
+        \item
+    \end{itemize}
+\end{whitebox}
+
+
+
+\begin{whitebox}{\textbf{SCENARIO}}
+    \footnotesize
+    \begin{itemize}
+        \item Find minimum of unknown function $h$ w.r.t. some parameters $q$
+        \begin{align*}
+            \min_{q\in\mathcal{Q}\in\R^{n_q}} h(q)
+        \end{align*}
+        \item $h(q)$ unknown, might not have analytical form (therefore use surrogate model of the function e.g. using GP), noisy, expensive (sample at most $T$ times)
+        \item Use acquisition function to pick $q_1, \dots, q_T$ in order to find $\min_q h(q)$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{BO FOR TUNING MPC CONTROLLER PARAMETERS}}
+    \footnotesize
+    Example: tuning MPC cost function parameters $q$
+    \begin{itemize}
+        \item Tuning $q$ can lead to better performance
+        \item Performance $h$ (e.g. lap time) can be measured but its dependence on $q$ is not straightforward, therefore use surrogate model $\hat{h}(q)$
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{CONTEXTUAL BO FOR TUNING MPC}}
+    \footnotesize
+    \begin{itemize}
+        \item Contexts: situations for which we already tuned parameters
+        \item Idea: For new situation, use e.g. Kalman filtering to determine closest context and use these tuned parameters as first guess to speed up BO procedure as we don't fully rely on acquisition function anymore
+    \end{itemize}
+\end{whitebox}
+
+\begin{whitebox}{\textbf{BO ALGORITHM}}
+    \footnotesize
+    \resizebox{\linewidth}{!}{
+        \includegraphics[
+        page = {28},
+        trim = {5mm, 15mm, 5mm, 12mm},
+        clip
+        ]{media/12_BO-1.pdf}
+    }
+    \textbf{Note} surrogate model / GP model can be updated offline / between experiments
+\end{whitebox}
+
+\begin{whitebox}{\textbf{SURROGATE MODEL}}
+    \footnotesize
+     Before introducing possible acquisition functions, we explain how to model $h(q)$. As $h(q)$ is unknown, we use a surrogate model $\hat{h}(x)$, which is based on GP:
+     \begin{equation}
+         \hat{h}(q)\sim \mathrm{GP} (0, K(q,q))
+     \end{equation}
+     where the posterior mean and covariance can be computed using the measurements $\mathcal{D}$ we have.del / GP model can be updated offline / between experiments
+\end{whitebox}
+
+\begin{whitebox}{\textbf{ACQUISITION FUNCTIONS}}
+    \footnotesize
+    Idea: evaluating $h(q)$ is costly, therefore only try smart values of $q$
+    The acquisition function suggests the next input location to sample
+    \begin{itemize}[leftmargin=1.5em]
+        \item \textbf{Lower/Upper confidence bound}
+        \item \textbf{Thompson sampling}
+        \item Expected improvement
+        \item Probability of improvement
+        \item Entropy search 
+        \item Random
+    \end{itemize}
+
+    \begin{whitebox}{\textbf{LOWER CONFIDENCE BOUND (LCB)}}
+        \footnotesize
+        \begin{itemize}
+            \item Optimism in face of uncertainty
+            \item Pick next sample that minimizes lower confidence bound:
+            \begin{align*}
+                q_i = \arg\min_{q} \mu_{i-1}^h(q) - \beta \sqrt{\Sigma_{i-1}^h(q)}
+            \end{align*}
+        \end{itemize}
+        \begin{minipage}[c]{0.48\linewidth}
+            \resizebox{\linewidth}{!}{
+                \includegraphics[
+                page = {39},
+                trim = {50mm, 5mm, 50mm, 35mm},
+                clip
+                ]{media/12_BO-1.pdf}
+            }
+        \end{minipage}
+        \begin{minipage}[c]{0.48\linewidth}
+            \resizebox{\linewidth}{!}{
+                \includegraphics[
+                page = {40},
+                trim = {50mm, 5mm, 50mm, 35mm},
+                clip
+                ]{media/12_BO-1.pdf}
+            }
+        \end{minipage}
+    \end{whitebox}
+    
+    \begin{whitebox}{\textbf{THOMPSON SAMPLING}}
+        \footnotesize
+        At iteration $i$ draw sample function from GP and compute 
+        \begin{align*}
+            \tilde{h}(q) \sim \mathcal{GP}(\mu_{i-1}^h, \Sigma_{i-1}^h) \qquad \leadsto q_i = \arg\min_{q} \tilde{h}(q)
+        \end{align*}
+    
+        \begin{minipage}[c]{0.48\linewidth}
+            \resizebox{\linewidth}{!}{
+                \includegraphics[
+                page = {48},
+                trim = {50mm, 5mm, 50mm, 35mm},
+                clip
+                ]{media/12_BO-1.pdf}
+            }
+        \end{minipage}
+        \begin{minipage}[c]{0.48\linewidth}
+            \resizebox{\linewidth}{!}{
+                \includegraphics[
+                page = {49},
+                trim = {50mm, 5mm, 50mm, 35mm},
+                clip
+                ]{media/12_BO-1.pdf}
+            }
+        \end{minipage}
+    \end{whitebox}
+\end{whitebox}
+
+

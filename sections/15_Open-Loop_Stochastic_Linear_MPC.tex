@@ -1,0 +1,26 @@
+\section{OPEN-LOOP STOCHASTIC LINEAR MPC}
+
+Tractable formulation with quadratic cost:
+\begin{highlightbox}{}
+    \footnotesize 
+    \begin{align*}
+        \min_{\bar{u}_i} \quad &\textstyle\sum_{i=0}^{N-1} \|\bar{x}_i\|_Q^2 + \|\bar{u}_i\|_R^2 + \|\bar{x}_N\|_P^2 \\
+        \mathrm{s.t.} \quad &\bar{x}_{i+1} = A\bar{x}_i + B\bar{u}_i \\
+        &\Sigma_{i+1}^x = (A+BK)\Sigma_i^x (A+BK)^\top + \Sigma^w \\
+        &h_{x,j}^\top \bar{x}_i \leq b_{x,j} - \sqrt{h_{x,j}^\top \Sigma_i^x h_{x,j}} \phi^{-1}(p_{x,j}), \quad \forall j=1,\dots,N_{c,x} \\
+        &h_{u,j}^\top \bar{u}_i \leq b_{u,j} - \sqrt{h_{u,j}^\top K \Sigma_i^x  K^\top h_{u,j}} \phi^{-1}(p_{u,j}), \quad \forall j=1,\dots,N_{c,u} \\
+        &\bar{x}_N \in \bar{\X}_f, \\
+        &{\color{color2}\bar{x}_0 = \bar{x}_{1|k-1}},\\
+        &{\color{color2}\Sigma_0^x = \Sigma_{1|k-1}^x}
+    \end{align*}
+\end{highlightbox}
+    
+\begin{whitebox}{\textbf{PROPERTIES}}
+    \footnotesize 
+    \begin{itemize}[leftmargin=1.5em]
+        \item Half-space chance constraints, disturbances with unbounded support
+        \item No feedback in this approach
+        \itemPro Not reseting distributions (instead initialized at the predicted distribution) allows for recursively feasibility and satisfaction of closed-loop chance constraints
+        \itemCon \textbf{Entirely missing feedback} nowhere using true $x(k)$
+    \end{itemize}
+\end{whitebox}

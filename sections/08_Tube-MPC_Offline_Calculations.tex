@@ -1,0 +1,80 @@
+\section{TUBE-MPC OFFLINE CALCULATIONS}
+
+\begin{whitebox}{\textbf{RPI SET AND CONSTRAINT TIGHTENINGS}}
+    \footnotesize
+    \begin{itemize}
+        \item Linear/nonlinear system
+        \begin{align*}
+            x(k+1)=f(x(k),u(k))+w(k).
+        \end{align*}
+        approximated as
+        \begin{align*}
+            z(k+1)=f(z(k),v(k))
+        \end{align*}
+        with an affine feedback controller
+        \begin{align*}
+            u(k)=K(x(k)-z(k))+v(k)
+        \end{align*}
+    \end{itemize}
+
+\begin{enumerate}
+    \item \textbf{Linearise the system} (if nonlinear) to get the \textit{differential dynamics}
+    \begin{align*}
+        \delta^+_x = A(x,u)\delta_x+B(x,u)\delta_u
+    \end{align*}
+    If system is linear, the matrices $A$ and $B$ are already available
+    \item Design a \textbf{Lyapunov function} $V_\delta (x,z)$: choose
+    \begin{align*}
+        V_\delta(x,z)=||x-z||_P
+    \end{align*}
+    where $P$ is a positive definite matrix and elements found by solving an optimisation problem (semidefinite programming). \\
+    $V_\delta(x,z)$ must fulfill the decrease condition to be a Lyapunov function:
+    \begin{align*}
+        V_\delta(f(x,u),f(z,u))\leq \rho V_\delta(x,z),\quad \rho\in[0,1)
+    \end{align*}
+    For linear systems:
+    \begin{align*}
+     V_\delta(f(x,u),f(z,u))&\leq \rho V_\delta(x,z)\nonumber\\
+     ||A(x-z)+BK(x-z)||_P^2 &\leq \rho^2 ||x-z||_P^2\\
+     \rho^2P-(A+BK)^\top P(A+BK)&\geq 0\nonumber
+    \end{align*}
+    Note: for nonlinear systems, the same inequality is derived using the gradient theorem. Express the above inequality as a linear matrix inequality (LMI) using Schur's complement; find $P$ by minimising volume of $\E$ ($\propto\log\det P^{-1}$), subject to the inequality constraint derived above.
+    \item Use a \textbf{sublevel set} of the derived Lyapunov function $V_\delta$ to define the RPI set $\E$:
+    \begin{align*}
+        \E = \{x,z|V_\delta(x,z)\leq\delta\}
+    \end{align*}
+    Find a value for $\delta$ that ensure i-ISS:\\
+    For bounded disturbance $w\in \W$, define $\bar{w}=\max_{w\in \W}\alpha_w (||w||)$ and write
+    
+    \begin{align*}
+         V_\delta(x^+,z^+) 
+         &= ||f(x,\kappa)+w-f(z,v)||_P
+         \\
+         & \leq ||f(x,\kappa)-f(z,v)||_P+||w||_P
+         \\
+         & \leq
+         \rho V_\delta(x,z)+\bar{w}
+    \end{align*}
+    to ensure i-ISS we need $V_\delta(x^+,z^+)\leq \delta\Longleftrightarrow\delta=\bar{w}/(1-\rho)$
+    \item Using the $\delta$ and $P$ found previously to \textbf{tighten the constraints}\\
+    Using linear/linearised system formulation, write:
+    \begin{align*}
+        \relax[A_x]_j x &= [A_x]_j(z+ x-z)\leq [b_x]_j\\
+        \Rightarrow[A_x]_j z &\leq [b_x]_j - [A_x]_j(x-z)
+    \end{align*}
+    (from $A_xx\leq b_x$, i.e. $[A_x]_j$ and $[b_x]_j$ correspond to to $j$-th state constraints)
+    
+    Use Cauchy-Schwarz, and $V_\delta(x,z)=||x-z||_P\leq \delta$, express the constraint tightening $[A_x]_j(x-z)$ as a function of $\delta$:
+    \begin{align*}
+        \relax[A_x]_j(x-z) 
+        &= [A_x]_jP^{-\frac{1}{2}}P^{\frac{1}{2}}(x-z)
+        \\
+        &\leq ||P^{-\frac{1}{2}}[A_x]_j^\top||_2 ||P^{\frac{1}{2}}(x-z)||_2
+        \\
+        & \leq ||P^{-\frac{1}{2}}[A_x]_j^\top||_2 \delta
+    \end{align*}
+    \begin{itemize}
+        \item If $||w(k)||_{\bar{M}}\leq\bar{w}, \bar{M}>0$ then $\Omega=\{(x,z)|V_\delta(x,z)\leq\delta=\frac{\bar{w}}{1-\rho}\}$ is an RPI set
+    \end{itemize}
+    \end{enumerate}
+\end{whitebox}

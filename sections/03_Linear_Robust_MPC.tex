@@ -1,0 +1,51 @@
+\section{LINEAR ROBUST MPC}
+
+\begin{whitebox}{\textbf{DECOUPLING}}
+    \footnotesize
+    \begin{itemize}
+        \item Idea: decouple nominal predictions from disturbance effects using error dynamics
+        \item Consider the system
+        \begin{align*}
+            x(k+1) = Ax(k) + Bu(k) + w(k),\ x(k)\in\X, u(k)\in\U, w(k)\in\W
+        \end{align*}
+        \item Separate true system $(x,u)$ into nominal system $(z,v)$ and error $e=x-z$
+        \begin{enumerate}[leftmargin=3em, label=\textbf{(\arabic*)}]
+            \item Drive nominal system to origin
+            \begin{align*}
+                z(k+1) = Az(k) + Bv(k)
+            \end{align*}
+            \item Feedback to ensure real trajectory \emph{tracks} nominal trajectory
+            \begin{align*}
+                u(k) = K(x(k)-z(k)) + v(k)
+            \end{align*}
+        \end{enumerate}
+        \item Only optimize and predict over nominal trajectory $\implies$ complexity similar to nominal MPC
+    \end{itemize}
+\end{whitebox}
+
+
+\begin{whitebox}{\textbf{ERROR DYNAMICS}}
+    \mathbox{
+        e_{i+1} = (A+BK) e_i + w_i = A_K e_i + w_i
+    }
+    \begin{itemize}
+        \item $A_K$ Schur stable and $\W$ compact
+        \item \textbf{RPI} set $\E$ s.t. $e_i \in \E \Rightarrow e_{i+1} \in \E$\\
+        Note: $\F_i<=\F_\infty\subseteq\E$
+    \end{itemize}
+    \blue{Disturbance Reachable Set (DRS)}
+    \begin{whitebox}{}
+        \small
+        DRS for a linear system under additive noise (grows over time)
+        \mathbox{
+            &\F_0 = \{0\},\\
+            &\F_{i+1} = A_K \F_i \oplus \W,\\
+            &\Rightarrow e_i \in \F_i = \textstyle\bigoplus_{j=1}^{i-1} A_K^j \W \text{ if } e_0=0
+        }
+    \end{whitebox}
+
+    
+\end{whitebox}
+
+  
+
